@@ -9,7 +9,7 @@ import chickenImg from "@/assets/meal-chicken.jpg";
 import buddhaImg from "@/assets/meal-buddha.jpg";
 import {
   Leaf, ChefHat, Truck, Instagram, Facebook, Twitter, Plus, Wheat, Flame,
-  Award, HeartPulse, Star, Soup, CupSoda, Cookie, Droplet, Sparkles, Check, Minus,
+  Award, HeartPulse, Star, Soup, CupSoda, Cookie, Droplet, Sparkles, Check, Minus, X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -54,6 +54,7 @@ function Index() {
   const add = (t: string) => setCart((c) => ({ ...c, [t]: (c[t] ?? 0) + 1 }));
 
   const [menuMode, setMenuMode] = useState<"build" | "chef">("build");
+  const [showSubBubble, setShowSubBubble] = useState(true);
 
   // Meal-prep quote calculator
   const [mealsPerWeek, setMealsPerWeek] = useState(10);
@@ -251,15 +252,6 @@ function Index() {
             ))}
           </div>
 
-          <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 text-center md:flex-row md:justify-between md:text-left">
-            <div>
-              <h3 className="font-serif text-2xl">Prefer a weekly subscription?</h3>
-              <p className="text-muted-foreground">Save 15% and never miss a Monday. Pause or skip anytime.</p>
-            </div>
-            <a href="#quote" className="rounded-full bg-primary px-6 py-3 text-sm font-semibold uppercase tracking-wider text-primary-foreground transition hover:brightness-110">
-              Start Subscription
-            </a>
-          </div>
         </div>
       </section>
 
