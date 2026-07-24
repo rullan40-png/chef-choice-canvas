@@ -95,7 +95,6 @@ function Index() {
           </a>
         </div>
       </header>
-
       {/* Hero */}
       <section className="relative min-h-[92vh] w-full overflow-hidden">
         <img src={heroImg} alt="Chef searing meat over an open flame" width={1920} height={1280} className="absolute inset-0 h-full w-full object-cover" />
@@ -127,7 +126,6 @@ function Index() {
           </div>
         </div>
       </section>
-
       {/* Transparent, regulated pricing band */}
       <section id="pricing" className="border-b border-border bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-7xl gap-8 px-6 py-10 md:grid-cols-4 md:items-center">
@@ -145,7 +143,6 @@ function Index() {
           </div>
         </div>
       </section>
-
       {/* How it works */}
       <section id="how" className="mx-auto max-w-6xl px-6 py-24">
         <div className="mb-16 text-center">
@@ -169,7 +166,84 @@ function Index() {
           ))}
         </div>
       </section>
+      {/* Quote calculator */}
+      <section id="quote" className="mx-auto max-w-6xl px-6 py-24">
+        <div className="grid gap-14 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Meal prep quote</p>
+            <h2 className="font-serif text-4xl md:text-5xl">Build a plan around your week.</h2>
+            <p className="mt-4 text-lg text-muted-foreground">Tell us how you eat. We'll estimate your weekly cost — no signup, no email required.</p>
+            <ul className="mt-8 space-y-3 text-sm text-muted-foreground">
+              {["Flat $13 per meal, before dietary adjustments", "Subscribers save 15% automatically", "Skip, pause or cancel any week"].map((b) => (
+                <li key={b} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 text-primary" /> {b}</li>
+              ))}
+            </ul>
+          </div>
 
+          <div className="rounded-3xl border border-border bg-card p-8 shadow-xl">
+            <div className="space-y-6">
+              <div>
+                <label className="flex items-baseline justify-between text-sm font-semibold">
+                  Meals per week <span className="font-serif text-lg text-primary">{mealsPerWeek}</span>
+                </label>
+                <input
+                  type="range" min={4} max={21} step={1} value={mealsPerWeek}
+                  onChange={(e) => setMealsPerWeek(+e.target.value)}
+                  className="mt-3 w-full accent-[var(--color-primary)]"
+                />
+                <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>4</span><span>21</span></div>
+              </div>
+
+              <div>
+                <label className="flex items-baseline justify-between text-sm font-semibold">
+                  People eating <span className="font-serif text-lg text-primary">{people}</span>
+                </label>
+                <input
+                  type="range" min={1} max={6} step={1} value={people}
+                  onChange={(e) => setPeople(+e.target.value)}
+                  className="mt-3 w-full accent-[var(--color-primary)]"
+                />
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-semibold">Dietary style</p>
+                <div className="grid grid-cols-3 gap-2">
+                  {(["omnivore", "vegetarian", "high-protein"] as const).map((d) => (
+                    <button
+                      key={d} onClick={() => setDiet(d)}
+                      className={`rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wider transition ${diet === d ? "bg-primary text-primary-foreground" : "border border-border bg-background text-muted-foreground hover:text-foreground"}`}
+                    >{d.replace("-", " ")}</button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-semibold">Plan</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["subscription", "one-time"] as const).map((p) => (
+                    <button
+                      key={p} onClick={() => setPlan(p)}
+                      className={`rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wider transition ${plan === p ? "bg-primary text-primary-foreground" : "border border-border bg-background text-muted-foreground hover:text-foreground"}`}
+                    >{p === "subscription" ? "Subscription –15%" : "One-time"}</button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl bg-primary p-6 text-primary-foreground">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/70">Your weekly estimate</p>
+                <div className="mt-2 flex items-baseline gap-3">
+                  <span className="font-serif text-5xl">${quote.weekly}</span>
+                  <span className="text-sm opacity-80">/ week</span>
+                </div>
+                <p className="mt-2 text-sm opacity-80">${quote.perMeal} per meal · {mealsPerWeek * people} meals · delivered Monday</p>
+                <button className="mt-5 w-full rounded-full bg-background px-6 py-3 text-sm font-semibold uppercase tracking-wider text-foreground transition hover:brightness-105">
+                  Lock in this plan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       {/* Weekly Menu */}
       <section id="menu" className="bg-secondary/50 py-24">
         <div className="mx-auto max-w-7xl px-6">
@@ -254,144 +328,36 @@ function Index() {
 
         </div>
       </section>
-
-      {/* Add-ons */}
-      <section id="addons" className="mx-auto max-w-7xl px-6 py-24">
-        <div className="mb-14 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Add to your box</p>
-            <h2 className="font-serif text-4xl md:text-5xl">Small extras, big upgrades.</h2>
-            <p className="mt-3 max-w-xl text-muted-foreground">House-made pantry staples and daily-fresh sides to round out your week.</p>
+      {/* Add-ons — compact banner */}
+      <section id="addons" className="border-y border-border bg-secondary/40">
+        <div className="mx-auto max-w-7xl px-6 py-12">
+          <div className="mb-6 flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Add to your box</p>
+              <h2 className="font-serif text-2xl md:text-3xl">Small extras, big upgrades.</h2>
+            </div>
+            <p className="text-sm text-muted-foreground">House-made pantry staples & daily-fresh sides.</p>
           </div>
-        </div>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {addOns.map((a) => (
-            <div key={a.title} className="flex flex-col rounded-2xl border border-border bg-card p-6 transition hover:-translate-y-1 hover:shadow-lg">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-accent/15 text-accent">{a.icon}</div>
-              <h3 className="font-serif text-xl">{a.title}</h3>
-              <p className="mt-1 mb-6 flex-1 text-sm text-muted-foreground">{a.desc}</p>
-              <div className="flex items-center justify-between">
-                <span className="font-serif text-lg text-primary">${a.price}</span>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {addOns.map((a) => (
+              <div key={a.title} className="flex items-center gap-3 rounded-full border border-border bg-card px-3 py-2 pr-2 transition hover:shadow-md">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">{a.icon}</div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold">{a.title}</p>
+                  <p className="text-xs text-muted-foreground">${a.price}</p>
+                </div>
                 <button
                   onClick={() => add(a.title)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary transition hover:bg-primary hover:text-primary-foreground"
+                  aria-label={`Add ${a.title}`}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary text-primary transition hover:bg-primary hover:text-primary-foreground"
                 >
-                  <Plus className="h-3.5 w-3.5" /> {cart[a.title] ? `Added (${cart[a.title]})` : "Add"}
+                  {cart[a.title] ? <span className="text-xs font-semibold">{cart[a.title]}</span> : <Plus className="h-4 w-4" />}
                 </button>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Reviews */}
-      <section id="reviews" className="bg-secondary/50 py-24">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="mb-14 flex flex-col items-end justify-between gap-6 md:flex-row">
-            <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Loved by our neighbors</p>
-              <h2 className="font-serif text-4xl md:text-5xl">4.9 average from 1,200+ subscribers.</h2>
-            </div>
-            <div className="flex items-center gap-2 text-primary">
-              {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
-            </div>
-          </div>
-          <div className="grid gap-6 md:grid-cols-3">
-            {reviews.map((r) => (
-              <figure key={r.name} className="flex flex-col rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">
-                <div className="mb-4 flex gap-1 text-accent">
-                  {Array.from({ length: r.stars }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
-                </div>
-                <blockquote className="flex-1 font-serif text-lg leading-snug text-foreground">"{r.quote}"</blockquote>
-                <figcaption className="mt-6 border-t border-border pt-4">
-                  <p className="font-semibold">{r.name}</p>
-                  <p className="text-xs uppercase tracking-wider text-muted-foreground">{r.role}</p>
-                </figcaption>
-              </figure>
             ))}
           </div>
         </div>
       </section>
-
-      {/* Quote calculator */}
-      <section id="quote" className="mx-auto max-w-6xl px-6 py-24">
-        <div className="grid gap-14 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Meal prep quote</p>
-            <h2 className="font-serif text-4xl md:text-5xl">Build a plan around your week.</h2>
-            <p className="mt-4 text-lg text-muted-foreground">Tell us how you eat. We'll estimate your weekly cost — no signup, no email required.</p>
-            <ul className="mt-8 space-y-3 text-sm text-muted-foreground">
-              {["Flat $13 per meal, before dietary adjustments", "Subscribers save 15% automatically", "Skip, pause or cancel any week"].map((b) => (
-                <li key={b} className="flex items-start gap-3"><Check className="mt-0.5 h-4 w-4 text-primary" /> {b}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="rounded-3xl border border-border bg-card p-8 shadow-xl">
-            <div className="space-y-6">
-              <div>
-                <label className="flex items-baseline justify-between text-sm font-semibold">
-                  Meals per week <span className="font-serif text-lg text-primary">{mealsPerWeek}</span>
-                </label>
-                <input
-                  type="range" min={4} max={21} step={1} value={mealsPerWeek}
-                  onChange={(e) => setMealsPerWeek(+e.target.value)}
-                  className="mt-3 w-full accent-[var(--color-primary)]"
-                />
-                <div className="mt-1 flex justify-between text-xs text-muted-foreground"><span>4</span><span>21</span></div>
-              </div>
-
-              <div>
-                <label className="flex items-baseline justify-between text-sm font-semibold">
-                  People eating <span className="font-serif text-lg text-primary">{people}</span>
-                </label>
-                <input
-                  type="range" min={1} max={6} step={1} value={people}
-                  onChange={(e) => setPeople(+e.target.value)}
-                  className="mt-3 w-full accent-[var(--color-primary)]"
-                />
-              </div>
-
-              <div>
-                <p className="mb-2 text-sm font-semibold">Dietary style</p>
-                <div className="grid grid-cols-3 gap-2">
-                  {(["omnivore", "vegetarian", "high-protein"] as const).map((d) => (
-                    <button
-                      key={d} onClick={() => setDiet(d)}
-                      className={`rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wider transition ${diet === d ? "bg-primary text-primary-foreground" : "border border-border bg-background text-muted-foreground hover:text-foreground"}`}
-                    >{d.replace("-", " ")}</button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <p className="mb-2 text-sm font-semibold">Plan</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {(["subscription", "one-time"] as const).map((p) => (
-                    <button
-                      key={p} onClick={() => setPlan(p)}
-                      className={`rounded-full px-3 py-2 text-xs font-semibold uppercase tracking-wider transition ${plan === p ? "bg-primary text-primary-foreground" : "border border-border bg-background text-muted-foreground hover:text-foreground"}`}
-                    >{p === "subscription" ? "Subscription –15%" : "One-time"}</button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-primary p-6 text-primary-foreground">
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary-foreground/70">Your weekly estimate</p>
-                <div className="mt-2 flex items-baseline gap-3">
-                  <span className="font-serif text-5xl">${quote.weekly}</span>
-                  <span className="text-sm opacity-80">/ week</span>
-                </div>
-                <p className="mt-2 text-sm opacity-80">${quote.perMeal} per meal · {mealsPerWeek * people} meals · delivered Monday</p>
-                <button className="mt-5 w-full rounded-full bg-background px-6 py-3 text-sm font-semibold uppercase tracking-wider text-foreground transition hover:brightness-105">
-                  Lock in this plan
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Credibility: nutritionist + presidential chef */}
       <section id="credibility" className="border-t border-border bg-secondary/40 py-24">
         <div className="mx-auto max-w-7xl px-6">
@@ -457,7 +423,34 @@ function Index() {
           </div>
         </div>
       </section>
-
+      {/* Reviews */}
+      <section id="reviews" className="bg-secondary/50 py-24">
+        <div className="mx-auto max-w-6xl px-6">
+          <div className="mb-14 flex flex-col items-end justify-between gap-6 md:flex-row">
+            <div>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">Loved by our neighbors</p>
+              <h2 className="font-serif text-4xl md:text-5xl">4.9 average from 1,200+ subscribers.</h2>
+            </div>
+            <div className="flex items-center gap-2 text-primary">
+              {Array.from({ length: 5 }).map((_, i) => <Star key={i} className="h-5 w-5 fill-current" />)}
+            </div>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3">
+            {reviews.map((r) => (
+              <figure key={r.name} className="flex flex-col rounded-2xl bg-card p-8 shadow-sm ring-1 ring-border">
+                <div className="mb-4 flex gap-1 text-accent">
+                  {Array.from({ length: r.stars }).map((_, i) => <Star key={i} className="h-4 w-4 fill-current" />)}
+                </div>
+                <blockquote className="flex-1 font-serif text-lg leading-snug text-foreground">"{r.quote}"</blockquote>
+                <figcaption className="mt-6 border-t border-border pt-4">
+                  <p className="font-semibold">{r.name}</p>
+                  <p className="text-xs uppercase tracking-wider text-muted-foreground">{r.role}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
       {/* Footer */}
       <footer id="footer" className="bg-foreground text-background">
         <div className="mx-auto max-w-7xl px-6 py-20">
@@ -518,5 +511,30 @@ function Index() {
         </div>
       </footer>
     </div>
+      {/* Floating subscription bubble */}
+      {showSubBubble && (
+        <div className="fixed bottom-6 right-6 z-50 max-w-xs animate-in fade-in slide-in-from-bottom-4">
+          <div className="relative rounded-2xl border border-border bg-card p-5 pr-10 shadow-2xl ring-1 ring-primary/10">
+            <button
+              onClick={() => setShowSubBubble(false)}
+              aria-label="Dismiss"
+              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-primary">
+              <Sparkles className="h-3 w-3" /> Save 15%
+            </div>
+            <p className="font-serif text-lg leading-snug">Prefer a weekly subscription?</p>
+            <p className="mt-1 text-xs text-muted-foreground">Never miss a Monday. Pause or skip anytime.</p>
+            <a
+              href="#quote"
+              className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-primary px-4 py-2 text-xs font-semibold uppercase tracking-wider text-primary-foreground transition hover:brightness-110"
+            >
+              Start subscription
+            </a>
+          </div>
+        </div>
+      )}
   );
 }
