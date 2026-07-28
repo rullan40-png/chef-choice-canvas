@@ -155,3 +155,82 @@
     letter-spacing: -0.02em;
   }
 }
+
+/* ---- Storefront motion system ---- */
+@keyframes lek-kenburns {
+  0% { transform: scale(1) translateY(0); }
+  100% { transform: scale(1.12) translateY(-1.5%); }
+}
+@keyframes lek-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes lek-steam {
+  0% { opacity: 0; transform: translateY(6px) scaleY(.6); }
+  40% { opacity: .9; }
+  100% { opacity: 0; transform: translateY(-22px) scaleY(1.4); }
+}
+@keyframes lek-flame {
+  0%, 100% { transform: scaleY(1); opacity: .9; }
+  50% { transform: scaleY(1.5); opacity: 1; }
+}
+@keyframes lek-pan {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  45% { transform: rotate(-14deg) translateY(-4px); }
+}
+@keyframes lek-toss {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  45% { transform: translate(6px, -26px) rotate(180deg); }
+}
+@keyframes lek-type {
+  0% { box-shadow: inset 0 0 0 0 var(--color-primary); }
+  60%, 100% { box-shadow: inset 999px 0 0 -990px var(--color-primary); }
+}
+@keyframes lek-btn {
+  0%, 60% { transform: scale(1); }
+  70% { transform: scale(.9); }
+  85%, 100% { transform: scale(1); }
+}
+@keyframes lek-toast {
+  0%, 65% { opacity: 0; transform: translateY(8px) scale(.85); }
+  80%, 95% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+@keyframes lek-drive {
+  0% { transform: translateX(-40%); }
+  60%, 100% { transform: translateX(120px); }
+}
+@keyframes lek-wheel {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes lek-fall {
+  0% { opacity: 0; transform: translateY(-10px) rotate(0deg); }
+  10% { opacity: 1; }
+  38% { transform: translateY(96px) rotate(120deg); }
+  62% { transform: translateY(158px) rotate(220deg); }
+  88% { opacity: 1; transform: translateY(214px) rotate(320deg); }
+  100% { opacity: 0; transform: translateY(224px) rotate(340deg); }
+}
+@keyframes lek-stage {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@utility lek-kenburns { animation: lek-kenburns 24s ease-out infinite alternate; }
+@utility lek-float { animation: lek-float 5s ease-in-out infinite; }
+@utility lek-steam { animation: lek-steam 2.6s ease-out infinite; }
+@utility lek-flame { animation: lek-flame 1s ease-in-out infinite; }
+@utility lek-pan { animation: lek-pan 2.2s ease-in-out infinite; }
+@utility lek-toss { animation: lek-toss 2.2s ease-in-out infinite; }
+@utility lek-type { animation: lek-type 3.2s ease-in-out infinite; }
+@utility lek-btn { animation: lek-btn 3.2s ease-in-out infinite; }
+@utility lek-toast { animation: lek-toast 3.2s ease-in-out infinite; }
+@utility lek-drive { animation: lek-drive 4s ease-in-out infinite; }
+@utility lek-wheel { animation: lek-wheel 1s linear infinite; }
+@utility lek-fall { animation: lek-fall 3.2s ease-in infinite; }
+@utility lek-stage { animation: lek-stage 3.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="lek-"] { animation: none !important; }
+}
