@@ -44,6 +44,28 @@ export function WeeklyMenu({ qtyOf, onAdd, onRemove }: Props) {
   return (
     <section id="menu" className="overflow-hidden bg-secondary/50 py-24">
       <div className="mx-auto max-w-7xl px-6">
+        {/* Featured weekly menu board */}
+        <Reveal className="mb-14">
+          <div className="overflow-hidden rounded-3xl bg-[#4a7c2a] shadow-2xl">
+            <div className="px-6 py-6 text-center md:py-8">
+              <h2 className="font-serif text-4xl font-semibold tracking-tight text-white md:text-6xl">
+                Menú de la semana
+              </h2>
+              <p className="mt-2 text-sm font-medium uppercase tracking-[0.2em] text-white/80">
+                Cocinado fresco · Entregado los lunes en North Vancouver
+              </p>
+            </div>
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/10 md:aspect-[16/7]">
+              <img
+                src={weeklyMenuBoard.url}
+                alt="Menú de la semana de Lettuce Everyday Kitchen"
+                loading="lazy"
+                className="h-full w-full object-cover object-center"
+              />
+            </div>
+          </div>
+        </Reveal>
+
         <Reveal className="mb-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">This week's menu</p>
@@ -69,6 +91,7 @@ export function WeeklyMenu({ qtyOf, onAdd, onRemove }: Props) {
             </button>
           </div>
         </Reveal>
+
 
         <Reveal index={1} className="mb-8 flex flex-wrap gap-2">
           {filters.map((f) => (
