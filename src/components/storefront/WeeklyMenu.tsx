@@ -46,15 +46,16 @@ export function WeeklyMenu({ qtyOf, onAdd, onRemove }: Props) {
       <div className="mx-auto max-w-7xl px-6">
         {/* Featured weekly menu board */}
         <Reveal className="mb-14">
-          <div className="overflow-hidden rounded-3xl bg-[#4a7c2a] shadow-2xl">
+          <div className="overflow-hidden rounded-3xl bg-grass shadow-2xl">
             <div className="px-6 py-6 text-center md:py-8">
-              <h2 className="font-serif text-4xl font-semibold tracking-tight text-white md:text-6xl">
+              <h2 className="font-serif text-4xl font-semibold tracking-tight text-grass-foreground md:text-6xl">
                 Menú de la semana
               </h2>
-              <p className="mt-2 text-sm font-medium uppercase tracking-[0.2em] text-white/80">
+              <p className="mt-2 text-sm font-medium uppercase tracking-[0.2em] text-grass-foreground/80">
                 Cocinado fresco · Entregado los lunes en North Vancouver
               </p>
             </div>
+
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-black/10 md:aspect-[16/7]">
               <img
                 src={weeklyMenuBoard.url}
