@@ -4,6 +4,8 @@ import { meals, chefsChoiceMeals, type DietCategory } from "@/lib/menu-data";
 import { MealCard } from "./MealCard";
 import { Reveal } from "./Reveal";
 import { cn } from "@/lib/utils";
+import weeklyMenuBoard from "@/assets/weekly-menu-board.jpg.asset.json";
+
 
 const filters: { key: DietCategory | "all"; label: string }[] = [
   { key: "all", label: "All meals" },
