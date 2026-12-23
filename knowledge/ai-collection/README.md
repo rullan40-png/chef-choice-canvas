@@ -8,7 +8,7 @@ Source: a public TikTok collection of 58 saved AI videos. Each video was downloa
 
 ## 1. Ten lessons the collection agrees on
 
-1. **Context is king: write it once, in plain files.** The agent reads the brand voice, the offer, the customer and the rules *before* working, and output stops being generic. [24, 9, 18, 27, 26]
+1. **Context is king: write it once, in plain files.** The agent reads the brand voice, the offer, the customer and the rules *before* working, and output stops being generic. [24, 9, 18, 27]
    → Our MEMORIA.md is the right base. Missing: a context folder per business (customer avatar, real customer questions, voice samples).
 2. **Separate the builder from the breaker.** One agent builds, another only tries to break it, a third reviews. Arguing is the point. [12, 5, 30]
    → Same as our "a test that can't fail proves nothing". Add: before a big decision, ask for the strongest case *against* it (counter to sycophancy, verified in [5]).
@@ -19,7 +19,7 @@ Source: a public TikTok collection of 58 saved AI videos. Each video was downloa
    → We already did this: frozen theme, setup-script auto-install.
 6. **Spec before output.** Ask for a JSON or structured spec, edit it, *then* generate. Same with a build plan before code. [15, 41, 35, 44, 12]
 7. **Consistency comes from fixed anchors**: a locked seed, one reference image, one voice, one design system or brand skill. Reject outputs that break the anchor. [44, 35, 51, 52, 18]
-8. **Learn from outliers and data, not averages.** Study videos with more views than subscribers, build a rubric from winning hooks, then use it to grade new work. Marketing is a loop, not a funnel. [43, 30, 9, 21]
+8. **Learn from outliers and data, not averages.** Study videos with more views than subscribers, build a rubric from winning hooks, then use it to grade new work. Marketing is a loop, not a funnel. [43, 30, 9]
 9. **A human approves outward actions; agents get the least access.** Drafts instead of sends, approval before posting, permissions per connector. Models behave differently when they think they're being tested. [27, 9, 54, 0, 18]
 10. **Start small and sell value.** One small product first. Simple agents (RAG, email drafts, leads) sell best. Name the exact gap you hit, then learn that. [12, 54, 29, 57]
 
