@@ -1,0 +1,1 @@
+# 39 rpn — Creator Love ep. 2: favorite creators (Gaku Yen mixed-media VFX tutorials, study his sound layer; Reid Olson short films; CatGPT best tech/AI creator, multi-dimensional; Zakaria Benkabouche color process; Patrick Tomasso film commentary). Lesson: curate the algorithm for high signal; study craft details (sound design).

@@ -1,0 +1,3 @@
+# 17 angusthenontechnical — "Hotels are vibe codeable"
+- Agent workflow: get hotel/vacation-rental data from a data provider -> prompt 1 spawns research agents for best stays -> prompt 2 checks real pricing data for when/where to book -> find the DIRECT booking site and book with browser tools (avoid OTA markup) -> optional AI voice dialer calls the host as your "assistant" asking for VIP treatment (creator admits not trying it).
+- Caution: says "steal Expedia's data" and impersonation calls: ethically/legally gray. Useful pattern: multi-step agent chains with research -> verify with real data -> act.

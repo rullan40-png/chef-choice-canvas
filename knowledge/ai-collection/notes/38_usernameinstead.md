@@ -1,0 +1,1 @@
+# 38 usernameinstead — $9 solar lawn light -> Meshtastic off-grid mesh node (LoRa radio + microcontroller, reuse battery and solar panel). Messages without Wi-Fi/cell. DIY hardware; low relevance to current projects.

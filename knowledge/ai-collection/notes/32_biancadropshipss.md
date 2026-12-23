@@ -1,0 +1,1 @@
+# 32 biancadropshipss — "Being broke in 2026 is a choice": digital products + AI dropshipping (copy viral product URL -> pagepilot.ai builds store -> import to Shopify -> Meta ads). Big income claims ($7–10k/mo, $40k/month). Hype; low trust. Pattern: URL -> generated store -> one-click import.

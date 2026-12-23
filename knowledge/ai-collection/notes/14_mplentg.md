@@ -1,0 +1,1 @@
+# 14 mplentg — "I let AI run my side hustle": story of an AI agent making $3,000 in 6 h (MTurk labeling $420, then affiliate dropshipping with FB ads: burned $210, tested 340 ad variations in 2 h, scaled the winner, $1,300 commissions). Unverified anecdote; lesson = rapid variant testing + kill losers fast. Skeptical: likely hype.

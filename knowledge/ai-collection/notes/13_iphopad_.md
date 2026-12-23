@@ -1,0 +1,2 @@
+# 13 iphopad_ — "Websites hidden by Google pt 3": OSINT tool directory (temp numbers, email tracking, war-zone media). Site name only on screen (check frames). Low relevance; privacy/ethics caution.
+- Frames: start.me/p/L1rEYQ/osint4all (OSINT4ALL directory: ID generators, people search, SMS receivers) and liveuamap.com (live conflict map). Includes fake-ID/SSN generators: misuse risk; not for our work.

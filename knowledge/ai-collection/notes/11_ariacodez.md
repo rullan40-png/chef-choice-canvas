@@ -1,0 +1,1 @@
+# 11 ariacodez — OSINT dashboard site (name shown on screen): live CCTV, flights, satellites/Starlink, warships, news cross-referenced with stocks, malware spread, Ukraine war news. "Educational only". Low relevance; privacy caution.

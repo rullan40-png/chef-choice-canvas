@@ -1,0 +1,1 @@
+# 34 noggi_now — Why a 15-hour 3D anime course was released free: there was no single hub for cel-shading/Ghibli-style 3D; a free hub lets anyone learn the basics and pick a direction. Lesson: free, complete resources build audience. Not AI-specific.

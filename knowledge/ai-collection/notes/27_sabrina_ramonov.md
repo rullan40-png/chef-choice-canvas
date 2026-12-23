@@ -1,0 +1,3 @@
+# 27 sabrina_ramonov — Learn 80% of Claude in 90 s
+1 Model: Sonnet 4.6 for most tasks to save tokens, stronger models for deep technical work. 2 Skills: "real unlock", stronger custom GPTs. 3 Connectors: email, Canva, Blotato (social posting), Slack. 4 Projects: chats share context, no repeating. 5 Settings > General > Instructions for Claude: who you are, business, customers, preferred answers. Privacy: can turn off "help improve Claude", export data, manage memory. 6 Permissions per connector: "needs approval" before acting (e.g. before posting to Instagram).
+- Matches our setup: instructions (quick-read), shared context (MEMORIA.md), approval before outward actions.
