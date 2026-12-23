@@ -29,3 +29,7 @@
 - Check the work the way the user will see it before saying "done"; say what couldn't be checked.
 - Ask short questions only on choices that are truly the user's.
 - "." from the user means: keep going.
+
+## Memoria de trabajo
+- Lee `MEMORIA.md` al empezar: estilo, ajustes y lecciones de los chats anteriores.
+- Al aprender algo, agrégalo ahí en una línea. Sin datos personales.
