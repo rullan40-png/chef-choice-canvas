@@ -48,6 +48,22 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Bugs:** primero un test que falle, luego el arreglo; mide antes y después.
 - **Reporta números reales**, aunque no lleguen a la meta.
 
+**Lecciones de la colección de videos de IA del usuario** (58 videos revisados contra la fuente; detalle en la rama `claude/great-planck-i0zif5`, `knowledge/ai-collection/README.md`):
+- **El contexto manda:** cada negocio tiene una carpeta de contexto (avatar, preguntas reales de clientes, muestras de voz, oferta). Léela antes de escribir.
+- **Antes de aceptar una decisión grande, da el argumento más fuerte en contra:** los modelos tienden a darle la razón al usuario.
+- **Las reglas clave se hacen cumplir con hooks, no con recordatorios:**
+  - Solo el código de salida 2 bloquea.
+  - Un check que pasa debe decir que pasó.
+  - Haz fallar cada hook a propósito una vez antes de confiar en él.
+- **Tareas repetidas → un script hecho una vez.** El modelo, para el juicio.
+- **Primero la especificación** (spec o plan en JSON), luego se revisa, luego se genera.
+- **Consistencia con anclas fijas:** una semilla, una imagen de referencia, una voz, una skill de marca. Rechaza lo que se salga de ellas.
+- **Aprende de los datos y de los casos atípicos** (videos con más vistas que seguidores; una rúbrica sacada de los hooks ganadores para calificar los nuevos).
+- **El marketing es un ciclo:** investigación → contenido → distribución → métricas → investigación.
+- **Revisión de documentos largos:** busca contradicciones, números que no cuadran y datos que cambian entre secciones.
+- **Las promesas de ingresos en contenido de IA no están verificadas.**
+- **Evita tácticas grises:** resubir videos ajenos, quitar marcas de agua, face swaps sin avisar.
+
 ## 4. Gustos visuales y de diseño
 
 - **Tema de los chats:** un solo amarillo, **#f6d87a**, igual por dentro y por fuera.
