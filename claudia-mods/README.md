@@ -1,0 +1,10 @@
+# Claudia mods
+
+Claude Code mods (plugin zips) shared between the owner's chats. Not part of the app.
+
+- quick-read 0.3.0: reply style and way of working
+- claudia-theme 0.3.0: mustard, navy green, elvish borders
+- session-panel 0.4.0: screen time, calendar, subjects, map, commands, files
+- context-weather 0.2.1: context-window forecast
+
+Check with `sha256sum -c SHA256SUMS`, then unzip each into its own folder.
