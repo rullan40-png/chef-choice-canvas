@@ -26,6 +26,19 @@ for mod in "${MODS[@]}"; do
   else
     tests="no tests"
   fi
+  # Bug guarded: an unquoted "#" in a command's front matter starts a YAML comment and cuts the description short.
+  for cmd in "$dir"/commands/*.md; do
+    [ -f "$cmd" ] || continue
+    python3 - "$cmd" <<'PY' || { echo "✗ $mod: $(basename "$cmd") front matter is cut short or invalid" >&2; exit 1; }
+import re, sys, yaml
+text = open(sys.argv[1]).read()
+head = yaml.safe_load(text.split('---')[1])
+for key in ('description', 'argument-hint'):
+    raw = re.search(rf'^{key}: (.*)$', text, re.M)
+    if raw and str(head.get(key, '')).strip() != raw.group(1).strip().strip('"\'').replace('\\"', '"'):
+        sys.exit(1)
+PY
+  done
   # The package: everything but the editor-only types and the tests.
   cp -RP "$dir" "$WORK/$mod"
   rm -rf "$WORK/$mod/.claude-plugin/types" "$WORK/$mod/tests"
