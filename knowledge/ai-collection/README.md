@@ -71,7 +71,7 @@ Source: a public TikTok collection of 58 saved AI videos. Each video was downloa
   - Use the long-document check: contradictions, numbers that don't add up, claims that change. [18]
 - **Enforcement:** turn the most important rules into hooks (exit 2), and trip each hook on purpose once.
 - **Cost:** when a task repeats, have Claude write a script for it.
-- **Marketing (La Valentina):**
+- **Marketing (your businesses):**
   - Run the loop research → content → distribution → analytics → research.
   - Write hooks from outliers, then grade them with a rubric.
   - Keep a fixed brand kit as a skill.
