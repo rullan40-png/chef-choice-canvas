@@ -2,7 +2,7 @@
 
 Claude Code mods (plugin zips) shared between the owner's chats. Not part of the app.
 
-- quick-read 0.3.0: reply style and way of working
+- quick-read 0.4.0: short bold replies, working rules from the AI collection, and a check before "done" on unchecked code
 - claudia-theme 0.4.0: one sunlit yellow (#f6d87a) inside and out, navy green, elvish borders
 - session-panel 0.4.0: screen time, calendar, subjects, map, commands, files
 - context-weather 0.2.1: context-window forecast
