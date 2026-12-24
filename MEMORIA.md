@@ -91,6 +91,11 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **La sincronización de plugins de la cuenta sirvió versiones viejas por horas.** → No depender de ella; instalar desde GitHub.
 - **Un test que no podía fallar.** → Quitarlo y decirlo: no prueba nada.
 - **Push bloqueado** por falta de conexión o por datos sensibles. → Reconectar GitHub; no guardar datos personales en el repo.
+- **"No veo lo que agregó mi compañero":** el dato nunca llegó a la base. → Revisar la fuente real (la base de datos) antes de culpar a la sincronización.
+- **Mercado Libre y Amazon bloquean las lecturas automáticas** (403/503). → Revisar a mano o desde el navegador del usuario; no inventar números.
+- **Los conectores MCP que piden iniciar sesión desde /mcp no se pueden autorizar en un chat en la nube.** → Usar la CLI con login por código (por ejemplo, `vercel login`).
+- **Pasos en el navegador** (aceptar términos, iniciar sesión): el usuario puede creer que ya terminó. → Verificar con la CLI antes de seguir y decir exactamente qué falta.
+- **Una página de claude.ai con base compartida, copiada tal cual a otro hosting, pierde la sincronización.** → Avisarlo antes y conectarla a una base propia (por ejemplo, Supabase).
 
 ## 6. Lo que funciona (seguir haciéndolo)
 
