@@ -49,7 +49,14 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Reporta números reales**, aunque no lleguen a la meta.
 
 **Lecciones de la colección de videos de IA del usuario** (58 videos revisados contra la fuente; detalle en la rama `claude/great-planck-i0zif5`, `knowledge/ai-collection/README.md`):
-- **El contexto manda:** cada negocio tiene una carpeta de contexto (avatar, preguntas reales de clientes, muestras de voz, oferta). Léela antes de escribir.
+- **El contexto manda:** cada negocio tiene un archivo de contexto (avatar, preguntas reales de clientes, muestras de voz, oferta). Léelo antes de escribir.
+  - La plantilla está en `context/_plantilla.md` (rama `claude/great-planck-i0zif5`).
+  - **Los archivos llenos van en un repo PRIVADO**, nunca en el público.
+- **Comandos para aplicar estas reglas:**
+  - `/contra`: argumentar en contra antes de aceptar.
+  - `/revisa`: buscar contradicciones, números malos y datos sin verificar.
+  - `/spec`: la especificación antes de construir.
+  - `/contexto <negocio>`: cargar primero el archivo de contexto.
 - **Antes de aceptar una decisión grande, da el argumento más fuerte en contra:** los modelos tienden a darle la razón al usuario.
 - **Las reglas clave se hacen cumplir con hooks, no con recordatorios:**
   - Solo el código de salida 2 bloquea.
@@ -90,6 +97,7 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Mods duplicados** (copia local más la sincronizada). → Una sola copia de cada mod.
 - **La sincronización de plugins de la cuenta sirvió versiones viejas por horas.** → No depender de ella; instalar desde GitHub.
 - **Un test que no podía fallar.** → Quitarlo y decirlo: no prueba nada.
+- **Una auditoría encontró que la mayoría de las reglas existían, pero sin contenido.** Una regla sin contenido no se aplica. → Revisar que exista y que tenga contenido.
 - **Push bloqueado** por falta de conexión o por datos sensibles. → Reconectar GitHub; no guardar datos personales en el repo.
 - **"No veo lo que agregó mi compañero":** el dato nunca llegó a la base. → Revisar la fuente real (la base de datos) antes de culpar a la sincronización.
 - **Mercado Libre y Amazon bloquean las lecturas automáticas** (403/503). → Revisar a mano o desde el navegador del usuario; no inventar números.
@@ -109,13 +117,13 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 ## 7. Ajustes de los chats (mods)
 
 - **Mods:**
-  - quick-read 0.3.0: estilo de respuesta, "bug → test que falle" y "medir antes y después".
+  - quick-read 0.5.0: estilo de respuesta, "bug → test que falle", "medir antes y después", revisión antes de decir "listo" y los comandos /contra, /revisa, /spec y /contexto.
   - claudia-theme 0.4.0: tema amarillo #f6d87a.
-  - session-panel 0.4.0: panel con tiempo de pantalla, calendario y gráficas.
+  - session-panel 0.6.0: panel con tiempo de pantalla, calendario, gráficas y "Context graph" (temas de este chat; pasa el mouse para ver detalles).
   - context-weather 0.2.1: qué tan lleno va el contexto del chat.
 - **Dónde están:** repo `rullan40-png/chef-choice-canvas`, rama `claude/great-planck-i0zif5`, carpeta `claudia-mods/` (un `.plugin` por mod + `SHA256SUMS`).
 - **Instalación automática:** el script de inicio del entorno cloud los descarga, revisa el sha256, los instala y desactiva las copias `@synced`.
-- **Para actualizar:** subir el `.plugin` nuevo y el `SHA256SUMS` a esa rama; los chats nuevos lo toman solos.
+- **Para publicar una versión:** `claudia-mods/release.sh <carpeta de dev-mods>` valida, prueba, empaqueta y reescribe `SHA256SUMS`. Luego se sube a esa rama y los chats nuevos lo toman solos.
 
 ## 8. Cómo mantener esta memoria
 
