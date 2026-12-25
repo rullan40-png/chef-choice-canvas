@@ -104,6 +104,10 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Los conectores MCP que piden iniciar sesión desde /mcp no se pueden autorizar en un chat en la nube.** → Usar la CLI con login por código (por ejemplo, `vercel login`).
 - **Pasos en el navegador** (aceptar términos, iniciar sesión): el usuario puede creer que ya terminó. → Verificar con la CLI antes de seguir y decir exactamente qué falta.
 - **Una página de claude.ai con base compartida, copiada tal cual a otro hosting, pierde la sincronización.** → Avisarlo antes y conectarla a una base propia (por ejemplo, Supabase).
+- **Si un flujo del navegador (términos, tokens) falla dos veces, cambiar al camino más corto:** por ejemplo, que el usuario corra un SQL corto y pase la llave pública. No insistir con lo mismo.
+- **Los proyectos nuevos de Supabase vienen sin permisos para `anon`** ("permission denied"). → Agregar `grant select, insert, update, delete` además de las políticas RLS.
+- **Antes de dar un link, revisar la URL real** que muestra `vercel inspect`: el nombre "proyecto.vercel.app" puede ser de otra persona.
+- **Al empujar a `main`, llevar solo el archivo autorizado**, nunca toda la rama de trabajo.
 
 ## 6. Lo que funciona (seguir haciéndolo)
 
@@ -113,6 +117,7 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Probar en chats temporales** antes de decir "listo", y archivarlos después.
 - **Tests de propiedades**, que encontraron bugs reales (doble conteo, cambio de horario, datos inválidos).
 - **Verificar hechos contra la fuente oficial.**
+- **Probar la sincronización en vivo con dos navegadores en el link real** antes de entregarlo, y borrar los datos de prueba después.
 
 ## 7. Ajustes de los chats (mods)
 
