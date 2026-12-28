@@ -84,6 +84,10 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
   - Avisos de "desbloqueado / nuevo / evento".
 - **Coherencia y poca carga:** que se sienta igual para todos y que no abrume. Pocas secciones y un solo punto de entrada.
 - **Todo dentro de la herramienta principal**, no en documentos sueltos.
+- **Imágenes y videos terminados: mostrarlos en el chat.** Si solo existen en otra app, dar el link directo.
+- **Mockups de un producto:** el producto es el protagonista. Pocas imágenes, en storyboard de 3 paneles, sin la página completa alrededor.
+- **Estilo "Tony Stark" para explicar un producto:** vista interior o transparente, partes señaladas y textos cortos de lo que aguanta.
+- **Procesos y logística:** en una gráfica visual, no en texto.
 
 ## 5. Errores pasados y su lección
 
@@ -108,6 +112,8 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Los proyectos nuevos de Supabase vienen sin permisos para `anon`** ("permission denied"). → Agregar `grant select, insert, update, delete` además de las políticas RLS.
 - **Antes de dar un link, revisar la URL real** que muestra `vercel inspect`: el nombre "proyecto.vercel.app" puede ser de otra persona.
 - **Al empujar a `main`, llevar solo el archivo autorizado**, nunca toda la rama de trabajo.
+- **Una tarea programada queda ligada a su chat y se pierde si ese chat se archiva.** → Al cambiar de chat, recrearla en el nuevo y pausar la vieja.
+- **El relevo y la herramienta real pueden decir cosas distintas.** → Al recibir un relevo, compararlo con los datos reales y avisar las diferencias.
 
 ## 6. Lo que funciona (seguir haciéndolo)
 
@@ -118,6 +124,9 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 - **Tests de propiedades**, que encontraron bugs reales (doble conteo, cambio de horario, datos inválidos).
 - **Verificar hechos contra la fuente oficial.**
 - **Probar la sincronización en vivo con dos navegadores en el link real** antes de entregarlo, y borrar los datos de prueba después.
+- **Relevo entre chats:** un solo archivo corto (estilo, estado, links, pendientes) que se pega como primer mensaje del chat nuevo.
+- **Si el modelo de video o imagen pide plan de pago,** probar primero con la opción gratis.
+- **Dar el link de la fuente** (producto, proveedor, página) para que el usuario lo abra y lo comparta con su equipo.
 
 ## 7. Ajustes de los chats (mods)
 
