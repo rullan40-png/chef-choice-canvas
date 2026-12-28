@@ -353,6 +353,24 @@ textarea.inp{resize:vertical;min-height:110px}
 .drawer .tin{font-size:20px;font-weight:700;border:0;background:none;width:100%;outline:none;padding:4px 0;border-bottom:1px solid var(--line)}
 .fld{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center}
 .fld>span{font-size:12px;color:var(--muted);font-weight:600}
+.mbar{border-radius:16px;padding:12px 14px;background:var(--surface-2,#0001);display:flex;flex-direction:column;gap:8px}
+.mbar>.lb{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.mbar>.lb em{font-style:normal;text-transform:none;letter-spacing:0;font-weight:700}
+.mbiz{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px 12px}
+.mbiz .e{font-size:24px}.mbiz b{font-size:16px;white-space:nowrap}.mbiz select{margin-left:auto;min-width:0;max-width:52%}
+.mprog{height:14px;border-radius:8px;background:var(--line);overflow:hidden}.mprog i{display:block;height:100%;border-radius:8px;background:var(--accent);transition:width .3s}
+.mrow{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}.mrow b{color:var(--ink)}
+.owners{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.owners button{border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 6px;font-weight:800;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.55}
+.owners button .em{font-size:22px}.owners button.on{opacity:1;border-color:var(--oc);background:color-mix(in srgb,var(--oc) 22%,var(--surface));box-shadow:0 0 0 2px color-mix(in srgb,var(--oc) 40%,transparent)}
+.why{font-size:12px;color:var(--muted)}.why b{color:var(--ink)}
+.warn{font-size:12.5px;font-weight:700;color:#D9473C}
+.crumb{font-size:12.5px;font-weight:700;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.crumb span{background:var(--surface);border-radius:8px;padding:3px 8px}
+.obj{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}.obj .oh{display:flex;gap:6px;align-items:center}.obj .oh input{flex:1;font-weight:800;border:0;background:none;outline:none;font-size:13.5px}
+.loot{font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px}.loot span{background:var(--surface);border-radius:999px;padding:3px 9px;font-weight:700}
+.draftnote{font-size:12.5px;background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:12px;padding:8px 10px;font-weight:600}
+.mini2{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.mini2 i{display:block;height:100%;background:var(--accent)}
+.ecard{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ecard div{background:var(--surface-2,#0001);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--muted)}.ecard b{display:block;font-size:16px;color:var(--ink)}
 .drawer input[type=date],.drawer select{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 10px;max-width:100%}
 .cl{display:flex;gap:10px;align-items:center;padding:6px 0}
 .cl input[type=checkbox]{width:17px;height:17px;accent-color:var(--green)}
@@ -803,12 +821,91 @@ const myBiz = () => allBiz();
 const membersOf = id => { const b=business(id); return b ? b.members : ['jorge','pato'] };
 const activePeople = () => PEOPLE;
 const ownerLabel = (o,biz) => o==='ambos' ? (membersOf(biz).length>2?'Todos':'Ambos') : pname(o);
-const allTasks = () => Object.entries(S.tasks).map(([id,t]) => ({...t,id}));
+const allTasks = () => Object.entries(S.tasks).filter(([id,t])=>t.status!=='draft').map(([id,t]) => ({...t,id}));
+const draftTasks = () => Object.entries(S.tasks).filter(([id,t])=>t.status==='draft').map(([id,t]) => ({...t,id}));
 const tasks = () => allTasks();
 const myBizIds = () => new Set(myBiz().map(b=>b.id));
 const isOpen = t => t.status !== 'done';
 const isLate = t => isOpen(t) && t.due && t.due < today();
-const forPerson = (t,p) => t.owner===p || (t.owner==='ambos' && membersOf(bizOf(t)).includes(p));
+const forPerson = (t,p) => taskOwners(t).includes(p);
+
+// ---------- Claudia: misiones, prioridad, etapa, loot y ELO ----------
+const WEEK = 7, PEN_PER_DAY = 5, ELO_BASE = 1000;
+function taskOwners(t){
+  if(Array.isArray(t.owners) && t.owners.length) return t.owners.filter(p=>PEOPLE.includes(p));
+  if(t.owner==='ambos') return membersOf(bizOf(t)).filter(p=>PEOPLE.includes(p));
+  return PEOPLE.includes(t.owner) ? [t.owner] : [];
+}
+const ownerField = owners => owners.length===1 ? owners[0] : 'ambos';
+const isDraft = t => t && t.status==='draft';
+function objectivesOf(t){
+  if(Array.isArray(t.objectives) && t.objectives.length) return t.objectives;
+  return [{id:'o1', title:'Objetivo 1', contracts:(t.checklist||[]).map(c=>({text:c.text, done:!!c.done}))}];
+}
+const contractsOf = t => objectivesOf(t).flatMap(o=>o.contracts||[]);
+const linkedOf = t => (t.links||[]).map(id=>S.tasks[id] && S.tasks[id].status!=='draft' ? {...S.tasks[id], id} : null).filter(Boolean);
+function missionProgress(t){
+  if(!isOpen(t)) return 100;
+  const cs=contractsOf(t), ln=linkedOf(t), units=cs.length+ln.length;
+  if(!units) return 0;
+  const done=cs.filter(c=>c.done).length + ln.filter(x=>!isOpen(x)).length;
+  return Math.min(99, Math.round(done/units*100));
+}
+const prioWeight = t => ({urgente:4,alta:3,media:2,baja:1})[t.priority]||2;
+function missionImpact(t){
+  const pool = allTasks().filter(x=> t.season ? x.season===t.season : bizOf(x)===bizOf(t));
+  const n = pool.length + (pool.some(x=>x.id===t.id) ? 0 : 1);
+  const share = n ? 100/n : 0;
+  return {share, now: share*missionProgress(t)/100, scope: t.season ? SEASON.name : (business(bizOf(t))||{}).name || 'el negocio'};
+}
+const norm = x => (x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const PRIO_KW = {urgente:['urgente','hoy','asap','ya mismo','pago','pagar','cobro','cobrar','cliente','reclamo','devolucion','se acaba'],
+  alta:['proveedor','muestra','cotiz','lote','lanzar','lanzamiento','anuncio','ads','tienda','envio','inventario','precio','marca','venta']};
+function claudiaPriority(t){
+  let sc=0; const why=[]; const txt=norm((t.title||'')+' '+(t.notes||''));
+  const role=(SEASON.roles[bizOf(t)]||[])[0];
+  if(role==='pri'){ sc+=2; why.push('negocio principal') } else if((SEASON.roles[bizOf(t)]||[])[1]==='Hobby'){ sc-=1; why.push('hobby') }
+  if(PRIO_KW.urgente.some(k=>txt.includes(k))){ sc+=3; why.push('palabras de urgencia') }
+  else if(PRIO_KW.alta.some(k=>txt.includes(k))){ sc+=1; why.push('mueve ventas o proveedores') }
+  const st=stageInfo(bizOf(t)); const i=st.findIndex(x=>x.id===t.stageId), cur=st.findIndex(x=>!x.complete);
+  if(i>=0 && cur>=0 && i<=cur+1){ sc+=1; why.push('etapa actual del plan') }
+  if(t.due && daysBetween(today(),t.due)<=2){ sc+=2; why.push('vence en 2 días o menos') }
+  if(taskOwners(t).length>=3){ sc+=1; why.push('misión de todo el equipo') }
+  const p = sc>=6 ? 'urgente' : sc>=4 ? 'alta' : sc>=2 ? 'media' : 'baja';
+  return {p, why: why.join(' · ') || 'sin señales de urgencia'};
+}
+const STAGE_SYN = {proveedor:['muestra','fabrica','cotiz','lote','mayoreo','proveedor'], ads:['anuncio','meta','campana','pauta','ads'], redes:['tiktok','instagram','reel','contenido','redes','video'],
+  pago:['cobro','pago','banco','stripe','mercado pago','rfc','sat','factura'], envio:['paqueteria','guia','skydropx','dropi','estafeta','envio','logistica'], pagina:['shopify','dominio','pagina','landing','tienda','web'],
+  marca:['logo','nombre','colores','marca'], foto:['foto','creativo','video','sesion'], copy:['descripcion','texto','copy'], nicho:['nicho','idea'], producto:['producto','tendencia','candidato','buscar'],
+  valid:['validar','probar','prueba','top 3'], avatar:['avatar','cliente ideal'], lanzamiento:['lanzar','lanzamiento'], legal:['legal','contrato','permiso']};
+function claudiaStage(t){
+  const st=stagesOf(bizOf(t)); if(!st.length) return t.stageId||'';
+  const txt=norm(t.title+' '+(t.notes||'')); let best=null, bs=0;
+  st.forEach(x=>{ const nm=norm(x.name); let sc=0;
+    nm.split(/[^a-z0-9]+/).filter(w=>w.length>=4).forEach(w=>{ if(txt.includes(w)) sc+=2 });
+    Object.entries(STAGE_SYN).forEach(([k,syn])=>{ if(nm.includes(k) && syn.some(w=>txt.includes(w))) sc+=2 });
+    if(sc>bs){ bs=sc; best=x } });
+  if(best) return best.id;
+  const cur=stageInfo(bizOf(t)).find(x=>!x.complete); return cur ? cur.id : st[0].id;
+}
+function lateDays(t){ if(!t.due || !t.confirmedAt) return 0; const end = isOpen(t) ? today() : tsDay(t.completedAt); const d=daysBetween(t.due,end); return d>0 ? d : 0 }
+const creditedTo = (t,p) => !isOpen(t) && (taskOwners(t).includes(p) || t.completedBy===p);
+function lootFor(p){
+  const days=[...new Set(Object.values(S.checkins).filter(c=>c.who===p && c.kind==='in').map(c=>tsDay(c.at)))].sort();
+  let streak=0, run=0, prev=null; for(const d of days){ run = prev && daysBetween(prev,d)===1 ? run+1 : 1; if(run>0 && run%3===0) streak+=10; prev=d }
+  const time = Object.values(dayTotals(hourBuckets(p))).reduce((a,ms)=>a+Math.min(20,Math.floor(ms/600000)),0);
+  const contracts = allTasks().filter(t=>taskOwners(t).includes(p)).reduce((a,t)=>a+contractsOf(t).filter(c=>c.done).length*2,0);
+  const presence = days.length*5;
+  return {presence, streak, time, contracts, total: presence+streak+time+contracts};
+}
+const penaltyFor = p => allTasks().filter(t=>taskOwners(t).includes(p)).reduce((a,t)=>a+lateDays(t)*PEN_PER_DAY,0);
+function eloFor(p){
+  let e=ELO_BASE;
+  allTasks().forEach(t=>{ if(!taskOwners(t).includes(p) && t.completedBy!==p) return;
+    if(!isOpen(t) && !lateDays(t)) e += 6*prioWeight(t);
+    e -= lateDays(t)*3 });
+  return Math.round(e);
+}
 function potentialXp(t){ const base=(PRIO[t.priority]||PRIO.media).xp; if(!t.due) return base; return base + (t.due < today() ? -10 : 15) }
 function stagesOf(biz){ return Object.entries(S.stages).map(([id,s])=>({...s,id})).filter(s=>bizOf(s)===biz).sort((a,b)=>(a.order||0)-(b.order||0)) }
 function stageInfo(biz){
@@ -820,9 +917,11 @@ const toolsOf = biz => Object.entries(S.tools).map(([id,t])=>({...t,id})).filter
 function statsFor(p, biz){
   const all = tasks(); const live = all.filter(t=>!(S.businesses[bizOf(t)]||{}).archived);
   const ts = biz ? all.filter(t=>bizOf(t)===biz) : live;
-  const done = ts.filter(t=>!isOpen(t) && t.completedBy===p);
+  const done = ts.filter(t=>creditedTo(t,p));
   const xp = done.reduce((a,t)=>a+(t.xp||0),0);
-  const gxp = Math.max(0, all.filter(t=>!isOpen(t)&&t.completedBy===p).reduce((a,t)=>a+(t.xp||0),0));
+  const taskXp = all.filter(t=>creditedTo(t,p)).reduce((a,t)=>a+(t.xp||0),0);
+  const loot = lootFor(p), penalty = penaltyFor(p), elo = eloFor(p);
+  const gxp = Math.max(0, taskXp + loot.total - penalty);
   const level = Math.floor(gxp/100)+1;
   const days = new Set(done.map(t=>tsDay(t.completedAt)));
   let streak=0, d=today(); if(!days.has(d)) d=addDays(d,-1);
@@ -832,7 +931,7 @@ function statsFor(p, biz){
   const withDue = done.filter(t=>t.due); const onTime = withDue.filter(t=>tsDay(t.completedAt)<=t.due).length;
   const ws = weekStart(today()); const weekDone = done.filter(t=>tsDay(t.completedAt)>=ws);
   const vis = biz ? ts : ts.filter(t=>membersOf(bizOf(t)).includes(p));
-  return { done:done.length, xp, gxp, level, intoLevel:gxp%100, streak, bestStreak:best, bestDay:Math.max(0,...Object.values(perDay)),
+  return { taskXp, loot, penalty, elo, done:done.length, xp, gxp, level, intoLevel:gxp%100, streak, bestStreak:best, bestDay:Math.max(0,...Object.values(perDay)),
     withDue:withDue.length, onTimePct: withDue.length? Math.round(onTime/withDue.length*100) : 100,
     late: vis.filter(t=>isLate(t)&&forPerson(t,p)).length, pending: vis.filter(t=>isOpen(t)&&forPerson(t,p)).length,
     weekDone:weekDone.length, weekXp: weekDone.reduce((a,t)=>a+(t.xp||0),0), perDay, doneList:done };
@@ -874,8 +973,10 @@ function toggleTask(id){
   const t = clone(S.tasks[id]); if(!t) return;
   if(isOpen(t)){
     const xp = potentialXp(t);
+    if(isDraft(t)){ toast('Primero confirma la misión'); return }
     Object.assign(t,{status:'done',completedAt:Date.now(),completedBy:ui.me,xp,updatedAt:Date.now()});
-    write('tasks',id,t); addLog('done',`completó "${t.title}" (+${xp} XP)`,bizOf(t)); toast(`+${xp} XP para ${pname(ui.me)}`);
+    const team = taskOwners(t).map(pname).join(', ');
+    write('tasks',id,t); addLog('done',`completó "${t.title}" (+${xp} XP)`,bizOf(t)); toast(`+${xp} XP para ${team||pname(ui.me)}`);
   } else {
     delete t.completedAt; delete t.completedBy; delete t.xp; t.status='todo'; t.updatedAt=Date.now();
     write('tasks',id,t); addLog('undo',`reabrió "${t.title}"`,bizOf(t));
@@ -884,10 +985,28 @@ function toggleTask(id){
 function newTask(fields, open){
   const id = uid(); const biz = fields.biz || (business(ui.biz) ? ui.biz : (myBiz()[0]||{}).id || 'dropshipping');
   const firstStage = stageInfo(biz).find(s=>!s.complete);
-  const t = Object.assign({title:'',owner:ui.me,priority:'media',due:'',start:today(),stageId: firstStage? firstStage.id : '',notes:'',status:'todo',checklist:[],blocks:[],createdAt:Date.now(),updatedAt:Date.now(),createdBy:ui.me}, fields, {biz});
-  write('tasks',id,t); if(t.title){ if(t.owner!==ui.me){ write('log',uid(),{at:Date.now(),by:ui.me,kind:'assign',to:t.owner,text:`asignó "${t.title}"`,biz}) } else addLog('add',`agregó "${t.title}"`,biz) }
-  if(open){ ui.openTask=id; renderDrawer(); setTimeout(()=>{const i=document.getElementById('t-title'); i&&!t.title&&i.focus()},30) }
+  let owners = fields.owners || (fields.owner==='ambos' ? membersOf(biz).filter(p=>PEOPLE.includes(p)) : (PEOPLE.includes(fields.owner) ? [fields.owner] : [ui.me]));
+  if(!owners.length) owners=[ui.me];
+  const t = Object.assign({title:'',priority:'media',due:'',start:'',stageId: firstStage? firstStage.id : '',notes:'',status:'draft',objectives:[{id:'o1',title:'Objetivo 1',contracts:[]}],checklist:[],blocks:[],links:[],createdAt:Date.now(),updatedAt:Date.now(),createdBy:ui.me}, fields, {biz, owners, owner:ownerField(owners), status:'draft'});
+  write('tasks',id,t);
+  ui.openTask=id; renderDrawer(); setTimeout(()=>{const i=document.getElementById('t-title'); i&&!t.title&&i.focus()},30);
   return id;
+}
+function confirmTask(id){
+  const t = clone(S.tasks[id]); if(!t) return;
+  if(!(t.title||'').trim()){ toast('Ponle nombre a la misión'); const i=document.getElementById('t-title'); i&&i.focus(); return }
+  const owners = taskOwners(t); if(!owners.length){ toast('Elige al menos un responsable'); return }
+  const now = Date.now();
+  t.status='todo'; t.confirmedAt=now; t.start=today(); t.owners=owners; t.owner=ownerField(owners);
+  if(!t.dueManual) t.due = addDays(today(), WEEK);
+  if(!t.stageManual){ t.stageId = claudiaStage(t); t.stageBy='claudia' }
+  if(t.priorityBy!=='manual'){ const c=claudiaPriority(t); t.priority=c.p; t.priorityBy='claudia'; t.priorityWhy=c.why }
+  t.updatedAt=now; write('tasks',id,t);
+  const others = owners.filter(p=>p!==ui.me);
+  if(others.length) write('log',uid(),{at:now,by:ui.me,kind:'assign',to:others[0],text:`asignó "${t.title}"`,biz:bizOf(t)});
+  else addLog('add',`activó la misión "${t.title}"`,bizOf(t));
+  toast(`Misión activa · prioridad ${PRIO[t.priority].label} · vence ${fmtShort(t.due)}`);
+  renderDrawer(); render();
 }
 function toolFromTemplate(tl,biz,order){
   const doc = {biz,type:tl.type,name:tl.name,emoji:tl.emoji,order,createdAt:Date.now()};
@@ -940,10 +1059,10 @@ function taskCard(t, opt={}){
   else if(!done && t.due===today()) chips.push(`<span class="chip pink">Hoy</span>`);
   if(!done && t.status==='doing') chips.push(`<span class="chip green">▶ En progreso</span>`);
   if(!opt.compact){
-    if(opt.from && t.createdBy && t.createdBy!==t.owner) chips.push(`<span class="chip violet">${t.createdBy===ui.me?'Para '+pemoji(t.owner)+' '+esc(pname(t.owner)):'De '+pemoji(t.createdBy)+' '+esc(pname(t.createdBy))}</span>`);
+    if(opt.from && t.createdBy && !taskOwners(t).every(x=>x===t.createdBy)){ const ow=taskOwners(t).filter(x=>x!==t.createdBy); chips.push(`<span class="chip violet">${t.createdBy===ui.me?'Para '+ow.map(pemoji).join('')+' '+(ow.length===1?esc(pname(ow[0])):'equipo'):'De '+pemoji(t.createdBy)+' '+esc(pname(t.createdBy))}</span>`) }
     if(st && !opt.noStage) chips.push(`<span class="chip amber">${esc(st.emoji)} ${esc(st.name)}</span>`);
-    chips.push(`<span class="chip blue">${pemoji(t.owner)} ${esc(ownerLabel(t.owner,bizOf(t)))}</span>`);
-    const pr = PRIO[t.priority]||PRIO.media; if(pr!==PRIO.media && pr!==PRIO.baja) chips.push(`<span class="chip ${pr.cls}">● ${pr.label}</span>`);
+    const ow = taskOwners(t); chips.push(`<span class="chip blue">${ow.map(pemoji).join('')} ${ow.length===1?esc(pname(ow[0])):ow.length===3?'Equipo':'Coop'}</span>`);
+    const pr = PRIO[t.priority]||PRIO.media; if(pr!==PRIO.media && pr!==PRIO.baja) chips.push(`<span class="chip ${pr.cls}">${t.priorityBy==='claudia'?'🤖':'●'} ${pr.label}</span>`);
     if(done) chips.push(`<span class="chip green">✓ ${fmtTs(t.completedAt)} · ${pemoji(t.completedBy)} ${esc(pname(t.completedBy))}</span>`);
     else if(t.due && !late && t.due!==today()) chips.push(`<span class="chip">📅 ${fmtShort(t.due)}</span>`);
     if((t.blocks||[]).length) chips.push(`<span class="chip violet">📚 ${t.blocks.length}</span>`);
@@ -951,9 +1070,11 @@ function taskCard(t, opt={}){
   }
   chips.push(`<span class="xp">${done? '+'+t.xp : potentialXp(t)} XP</span>`);
   const note = opt.compact ? '' : (t.notes||'').split('\n').find(l=>l.trim() && !l.startsWith('Plan completo:'))||'';
+  if(isDraft(t)) chips.unshift(`<span class="chip violet">✎ Borrador · sin confirmar</span>`);
+  const mp = missionProgress(t);
   return `<div class="task ${late?'late':''} ${done?'done':''}" data-act="open" data-id="${t.id}" role="button" tabindex="0">
     <button class="chk ${done?'on':''}" data-act="toggle" data-id="${t.id}" aria-label="${done?'Reabrir':'Completar'} tarea">${done?'✓':''}</button>
-    <div class="tbody"><div class="ttl">${esc(t.title||'Sin título')}</div>${note?`<div class="tnotes">${esc(note)}</div>`:''}<div class="chips">${chips.join('')}</div></div></div>`;
+    <div class="tbody"><div class="ttl">${esc(t.title||'Sin título')}</div>${note?`<div class="tnotes">${esc(note)}</div>`:''}<div class="chips">${chips.join('')}</div>${!done && !opt.compact && mp>0?`<div class="mini2" title="Progreso ${mp}%"><i style="width:${mp}%"></i></div>`:''}</div></div>`;
 }
 function greeting(){
   const d=new Date(), h=d.getHours(); const look=lookOf(ui.me);
@@ -1209,8 +1330,8 @@ function vNotif(){
   const R=15.9155; const ring=`<svg viewBox="0 0 42 42" width="120" height="120" role="img" aria-label="Avance de la temporada ${T.pct}%"><circle r="${R}" cx="21" cy="21" fill="none" stroke="var(--surface-2)" stroke-width="6"/><circle r="${R}" cx="21" cy="21" fill="none" stroke="var(--accent)" stroke-width="6" stroke-dasharray="${T.pct} ${100-T.pct}" stroke-dashoffset="25"/><text x="21" y="22" text-anchor="middle" style="font:800 8px var(--display);fill:var(--ink)">${T.pct}%</text><text x="21" y="28" text-anchor="middle" style="font:700 4px var(--display);fill:var(--muted)">${T.done}/${T.total}</text></svg>`;
   const days=[...Array(14)].map((_,i)=>addDays(today(),i-13)); const done=allTasks().filter(t=>!isOpen(t)&&t.completedAt);
   const cnt=days.map(d=>PEOPLE.map(p=>done.filter(t=>t.completedBy===p&&tsDay(t.completedAt)===d).length)); const mx=Math.max(1,...cnt.map(c=>c.reduce((a,b)=>a+b,0)));
-  const rows=PEOPLE.map(p=>{ const mine=st.filter(t=>!isOpen(t)&&t.completedBy===p); const s=statsFor(p);
-    return {p,lvl:s.level,xp:mine.reduce((a,t)=>a+(t.xp||0),0),k:mine.length,a:mine.filter(t=>t.owner!==p).length,late:tasks().filter(t=>isLate(t)&&forPerson(t,p)).length,ms:weekMs(p)} }).sort((a,b)=>b.xp-a.xp||b.k-a.k);
+  const rows=PEOPLE.map(p=>{ const mine=st.filter(t=>creditedTo(t,p)); const s=statsFor(p);
+    return {p,lvl:s.level,xp:s.gxp,elo:s.elo,k:mine.length,late:tasks().filter(t=>isLate(t)&&forPerson(t,p)).length,ms:weekMs(p)} }).sort((a,b)=>b.elo-a.elo||b.xp-a.xp);
   return `<section class="pA"><h1>Notificaciones</h1><div class="date">${SEASON.name} · ${seasonDayText()}</div></section>
   <section class="card"><div class="ch"><h2>Siguiente misión</h2></div>
     ${PEOPLE.map(p=>{ const t=nextFor(p); return `<div class="nxt"><span class="who">${esc(pemoji(p))}</span><div style="min-width:0"><b>${esc(pname(p))}${t&&isLate(t)?' · <span style="color:#D9473C">atrasada</span>':t&&t.due?' · '+fmtShort(t.due):''}</b>${t?`<div class="ttl" data-act="open" data-id="${t.id}">${esc(business(bizOf(t))?.emoji||'')} ${esc(t.title)}</div>`:'<div style="color:var(--muted)">Nada pendiente</div>'}</div></div>` }).join('')}</section>
@@ -1219,8 +1340,8 @@ function vNotif(){
     <div class="dbars">${cnt.map((c,i)=>`<div class="d" title="${fmtShort(days[i])}">${c.map((n,k)=>n?`<i style="height:${n/mx*100}%;background:${PERSON_COLOR[PEOPLE[k]]}"></i>`:'').join('')}</div>`).join('')}</div>
     <div class="dlab">${days.map((d,i)=>`<span>${i%2?'':parseD(d).getDate()}</span>`).join('')}</div>
     <div class="legend">${PEOPLE.map(p=>`<span><i style="background:${PERSON_COLOR[p]}"></i>${esc(pname(p))}</span>`).join('')}</div></section>
-  <section class="cod"><div class="ch"><h2>Marcador</h2></div><table class="sb"><thead><tr><th>Jugador</th><th>XP</th><th>Misiones</th><th>Asist.</th><th>Atras.</th><th>Tiempo</th></tr></thead><tbody>
-    ${rows.map((r,i)=>`<tr class="${r.p===ui.me?'me':''}"><td><a class="pl" href="#p-${r.p}"><i style="background:${PERSON_COLOR[r.p]}"></i>${esc(pname(r.p))}${i===0&&r.xp?' 👑':''}</a></td><td>${r.xp}</td><td>${r.k}</td><td>${r.a}</td><td>${r.late}</td><td>${fmtDur(r.ms)}</td></tr>`).join('')}</tbody></table></section>
+  <section class="cod"><div class="ch"><h2>Marcador</h2></div><table class="sb"><thead><tr><th>Jugador</th><th>ELO</th><th>XP</th><th>Misiones</th><th>Atras.</th><th>Tiempo</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr class="${r.p===ui.me?'me':''}"><td><a class="pl" href="#p-${r.p}"><i style="background:${PERSON_COLOR[r.p]}"></i>${esc(pname(r.p))}${i===0?' 👑':''}</a></td><td>${r.elo}</td><td>${r.xp}</td><td>${r.k}</td><td>${r.late}</td><td>${fmtDur(r.ms)}</td></tr>`).join('')}</tbody></table></section>
   <section class="cod"><div class="ch"><h2>Actividad</h2></div><div class="kfl">${feed().map(e=>`<div class="kf"><b style="color:${PERSON_COLOR[e.by]||'#fff'}">${esc(pname(e.by))}</b><span class="w">${esc(e.w)}</span><span class="t">${esc(e.t)}</span>${e.xp?`<em>${e.xp}</em>`:''}<time>${ago(e.at)}</time></div>`).join('')||'<div style="opacity:.6">Sin actividad todavía.</div>'}</div></section>`;
 }
 function vHome(){
@@ -1247,11 +1368,13 @@ function vMyTodo(){
   const mine=direct.filter(t=>forPerson(t,ui.me)); const open=mine.filter(isOpen).sort(byNext);
   const sent=direct.filter(t=>isOpen(t)&&t.createdBy===ui.me&&!forPerson(t,ui.me)).sort(byNext);
   const doneW=mine.filter(t=>!isOpen(t)&&tsDay(t.completedAt)>=weekStart(t0)).sort((a,b)=>b.completedAt-a.completedAt);
+  const drafts=draftTasks().filter(t=>t.createdBy===ui.me && (t.title||'').trim());
   const cb=business(ui.biz)?ui.biz:'dropshipping'; const to=ui.todoTo||ui.me;
   return `<section class="pA"><h1>To do</h1><div class="date">${plural(open.length,'pendiente')}</div></section>
   <section class="card"><form class="qadd" data-form="mytask" style="flex-wrap:wrap"><input class="inp" name="t" id="mytask-in" placeholder="+ Nueva tarea" autocomplete="off" style="flex:2 1 220px">
     <select class="inp" name="owner" id="mytask-to" style="flex:1 1 120px" aria-label="Para">${[...PEOPLE,'ambos'].map(p=>`<option value="${p}" ${to===p?'selected':''}>${p===ui.me?'Para mí':'Para '+esc(pname(p))}</option>`).join('')}</select>
     <select class="inp" name="biz" id="mytask-biz" style="flex:1 1 140px" aria-label="Negocio">${allBiz().map(b=>`<option value="${b.id}" ${b.id===cb?'selected':''}>${esc(b.emoji)} ${esc(b.name)}</option>`).join('')}</select><button class="btn">Crear</button></form></section>
+  ${drafts.length?`<section class="card"><div class="sec">✎ Borradores por confirmar <span class="n">${drafts.length}</span></div><div class="list">${drafts.map(t=>taskCard(t,{showBiz:true})).join('')}</div></section>`:''}
   <section class="card"><div class="sec">Para ti <span class="n">${open.length}</span></div><div class="list">${open.map(t=>taskCard(t,{showBiz:true,from:true})).join('')||'<div class="empty">Nada pendiente ✧</div>'}</div></section>
   ${sent.length?`<section class="card"><div class="sec">Enviadas <span class="n">${sent.length}</span></div><div class="list">${sent.map(t=>taskCard(t,{showBiz:true,from:true})).join('')}</div></section>`:''}
   ${doneW.length?`<section class="card"><div class="sec">✓ Hechas esta semana <span class="n">${doneW.length}</span></div><div class="list">${doneW.map(t=>taskCard(t,{compact:true,showBiz:true})).join('')}</div></section>`:''}`;
@@ -1411,34 +1534,71 @@ function vPerson(p){
   return `<section class="card"><div class="prof"><div class="avatar">${esc(pr.emoji)}</div><div style="flex:1;min-width:180px"><h1 style="margin:0;font-size:28px">${esc(pr.name)}</h1><div class="motto">${esc(pr.motto)}</div>
     <div style="display:flex;gap:10px;align-items:center"><div class="lvl">${s.level}</div><div><b>${esc(levelTitle(p,s.level))}</b><div style="font-size:12px;color:var(--muted)">${s.gxp} XP · racha ${s.streak}🔥</div></div></div></div>
     ${own?'':`<span class="chip">👀 Sesión de ${esc(pr.name)}</span>`}</div>
-    <div class="lvlrow"><span>Nivel ${s.level} → ${s.level+1}</span><span>${s.intoLevel} / 100 XP</span></div><div class="prog"><i style="width:${s.intoLevel}%"></i></div></section>
+    <div class="lvlrow"><span>Nivel ${s.level} → ${s.level+1}</span><span>${s.intoLevel} / 100 XP</span></div><div class="prog"><i style="width:${s.intoLevel}%"></i></div>
+    <div class="ecard"><div><b>${s.elo}</b>ELO</div><div><b>+${s.taskXp}</b>XP misiones</div><div><b>+${s.loot.presence+s.loot.streak}</b>Loot presencia y racha</div><div><b>+${s.loot.time}</b>Loot tiempo</div><div><b>+${s.loot.contracts}</b>Loot contratos</div><div><b style="color:#D9473C">−${s.penalty}</b>Atrasos</div></div></section>
   <div class="cols2"><div>${left.join('')}</div><div>${right.join('')}</div></div>`;
 }
 
 // ---------- drawer ----------
 function renderDrawer(){
-  const root=document.getElementById('drawerRoot'); const id=ui.openTask; const t=id&&S.tasks[id];
-  if(!t){ root.innerHTML=''; return }
-  const biz=bizOf(t); const info=stageInfo(biz); const done=!isOpen(t); const mem=membersOf(biz);
-  root.innerHTML = `<div class="scrim" data-act="closeTask"></div><aside class="drawer" role="dialog" aria-label="Detalle de la tarea">
-    <div class="top"><button class="btn ${done?'ghost':''} sm" data-act="toggle" data-id="${id}">${done?'↺ Reabrir':'✓ Completar · '+potentialXp(t)+' XP'}</button><div style="display:flex;gap:6px"><button class="x ${ui.armed==='task:'+id?'arm':''}" data-act="delTask" data-id="${id}">${ui.armed==='task:'+id?'¿Borrar tarea?':'🗑'}</button><button class="btn ghost sm" data-act="closeTask">Cerrar</button></div></div>
-    <input class="tin" id="t-title" data-tf="title" value="${esc(t.title)}" placeholder="¿Qué hay que lograr?">
-    <div class="fld"><span>Negocio</span><select id="t-biz" data-tf="biz">${myBiz().map(b=>`<option value="${b.id}" ${b.id===biz?'selected':''}>${esc(b.emoji)} ${esc(b.name)}</option>`).join('')}</select></div>
-    ${done?'':`<div class="fld"><span>Estado</span><div class="pills"><button class="${t.status!=='doing'?'on':''}" data-act="tset" data-f="status" data-v="todo">Por hacer</button><button class="${t.status==='doing'?'on':''}" data-act="tset" data-f="status" data-v="doing">▶ En progreso</button></div></div>`}
-    <div class="fld"><span>Responsable</span><div class="pills">${[...mem,'ambos'].map(k=>`<button class="${t.owner===k?'on':''}" data-act="tset" data-f="owner" data-v="${k}">${pemoji(k)} ${esc(ownerLabel(k,biz))}</button>`).join('')}</div></div>
-    <div class="fld"><span>Prioridad</span><div class="pills">${Object.entries(PRIO).map(([k,v])=>`<button class="${t.priority===k?'on':''}" data-act="tset" data-f="priority" data-v="${k}">${v.label} · ${v.xp}</button>`).join('')}</div></div>
-    <div class="fld"><span>Etapa</span><select id="t-stage" data-tf="stageId"><option value="">Sin etapa</option>${info.map((s,i)=>`<option value="${s.id}" ${t.stageId===s.id?'selected':''}>${esc(s.emoji)} ${i+1}. ${esc(s.name)}</option>`).join('')}</select></div>
-    <div class="fld"><span>Inicio</span><input type="date" id="t-start" data-tf="start" value="${esc(t.start||'')}"></div>
-    <div class="fld"><span>Fecha límite</span><input type="date" id="t-due" data-tf="due" value="${esc(t.due||'')}"></div>
-    <div><div class="lab">Notas</div><textarea class="inp" id="t-notes" data-tf="notes" placeholder="Contexto, links, lo que haga falta…">${esc(t.notes||'')}</textarea></div>
-    <div><div class="lab">Checklist</div>${(t.checklist||[]).map((c,i)=>`<label class="cl"><input type="checkbox" data-act="clToggle" data-i="${i}" ${c.done?'checked':''}><span class="${c.done?'d':''}">${esc(c.text)}</span><button class="x" data-act="clDel" data-i="${i}" aria-label="Quitar">✕</button></label>`).join('')}
-      <form class="qadd" data-form="cl" style="margin-top:6px"><input class="inp" id="cl-in" name="t" placeholder="+ Paso" autocomplete="off"><button class="btn sm ghost">Agregar</button></form></div>
-    <div><div class="lab">Bloques</div><div class="list">${(t.blocks||[]).map((bk,i)=>`<div class="blk"><div class="bt"><span class="chip violet">${BLOCK_KINDS[bk.kind]||'📝 Nota'}</span><input id="blk-t-${bk.id}" data-bf="title" data-i="${i}" value="${esc(bk.title)}" aria-label="Título del bloque"><button class="x ${ui.armed==='blk:'+bk.id?'arm':''}" data-act="blkDel" data-i="${i}" data-id="${bk.id}">${ui.armed==='blk:'+bk.id?'¿Borrar?':'✕'}</button></div><textarea id="blk-b-${bk.id}" data-bf="body" data-i="${i}" aria-label="Contenido">${esc(bk.body)}</textarea></div>`).join('')}</div>
-      <div class="pills" style="margin-top:8px">${Object.entries(BLOCK_KINDS).map(([k,v])=>`<button data-act="blkAdd" data-v="${k}">+ ${v}</button>`).join('')}</div></div>
-    <small style="color:var(--muted)">Creada por ${esc(pname(t.createdBy||ui.me))}${t.createdAt?' · '+fmtTs(t.createdAt):''}</small>
+  const root=document.getElementById('drawerRoot'); const id=ui.openTask; const t0=id&&S.tasks[id];
+  if(!t0){ root.innerHTML=''; return }
+  const t={...t0,id}; const biz=bizOf(t); const b=business(biz)||{emoji:'⭐',name:biz,color:'#888'}; const info=stageInfo(biz); const done=!isOpen(t); const draft=isDraft(t);
+  const owners=taskOwners(t); const mp=missionProgress(t); const imp=missionImpact(t); const cs=contractsOf(t); const ln=linkedOf(t);
+  const stIdx=info.findIndex(s=>s.id===t.stageId); const st=info[stIdx];
+  const daysLeft = t.due ? daysBetween(today(),t.due) : null; const late=lateDays(t);
+  const objs=objectivesOf(t);
+  const linkable=allTasks().filter(x=>x.id!==id && isOpen(x) && bizOf(x)===biz && !(t.links||[]).includes(x.id));
+  const cp = !draft && t.priorityBy==='claudia';
+  root.innerHTML = `<div class="scrim" data-act="closeTask"></div><aside class="drawer" role="dialog" aria-label="Detalle de la misión">
+    <div class="top">${draft?`<button class="btn sm" data-act="confirmTask" data-id="${id}">✓ Confirmar misión</button>`:`<button class="btn ${done?'ghost':''} sm" data-act="toggle" data-id="${id}">${done?'↺ Reabrir':'✓ Completar · '+potentialXp(t)+' XP'}</button>`}<div style="display:flex;gap:6px"><button class="x ${ui.armed==='task:'+id?'arm':''}" data-act="delTask" data-id="${id}">${ui.armed==='task:'+id?'¿Borrar?':'🗑'}</button><button class="btn ghost sm" data-act="closeTask">Cerrar</button></div></div>
+    ${draft?`<div class="draftnote">✎ Borrador. Al confirmar, Claudia pone la prioridad y la etapa, registra el inicio y da 1 semana de límite.</div>`:''}
+    <input class="tin" id="t-title" data-tf="title" value="${esc(t.title)}" placeholder="¿Qué misión hay que lograr?">
+
+    <div class="mbar"><div class="lb">Negocio</div>
+      <div class="mbiz" style="background:${b.color}2E"><span class="e">${esc(b.emoji)}</span><b>${esc(b.name)}</b>
+      <select id="t-biz" data-tf="biz" aria-label="Cambiar negocio">${myBiz().map(x=>`<option value="${x.id}" ${x.id===biz?'selected':''}>${esc(x.emoji)} ${esc(x.name)}</option>`).join('')}</select></div></div>
+
+    <div class="mbar"><div class="lb">Progreso <em>${mp}%</em></div>
+      <div class="mprog"><i style="width:${mp}%"></i></div>
+      <div class="mrow"><span><b>${cs.filter(c=>c.done).length}/${cs.length}</b> contratos${ln.length?` · <b>${ln.filter(x=>!isOpen(x)).length}/${ln.length}</b> misiones ligadas`:''}</span><span>Impacto: <b>+${imp.share.toFixed(1)}%</b> en ${esc(imp.scope)}</span></div>
+      <div class="why">Ya aporta <b>${imp.now.toFixed(1)}%</b> de ${esc(imp.scope)}. Terminarla suma el resto.</div></div>
+
+    <div class="mbar"><div class="lb">Responsables <em>${owners.length===1?'Individual':owners.length===3?'Cooperativa · equipo':'Cooperativa'}</em></div>
+      <div class="owners">${PEOPLE.map(p=>`<button class="${owners.includes(p)?'on':''}" style="--oc:${PERSON_COLOR[p]}" data-act="ownerTog" data-v="${p}" aria-pressed="${owners.includes(p)}"><span class="em">${pemoji(p)}</span>${esc(pname(p))}</button>`).join('')}</div></div>
+
+    <div class="mbar"><div class="lb">Prioridad <em>${draft?'Claudia la decide al confirmar':cp?'🤖 Elegida por Claudia':'✋ Elegida por ustedes'}</em></div>
+      <div class="pills">${Object.entries(PRIO).map(([k,v])=>`<button class="${!draft&&t.priority===k?'on':''} ${draft&&t.priorityBy==='manual'&&t.priority===k?'on':''}" data-act="tset" data-f="priority" data-v="${k}">${v.label} · ${v.xp}</button>`).join('')}</div>
+      ${cp?`<div class="why">Por qué: ${esc(t.priorityWhy||'')}</div>`:''}</div>
+
+    <div class="mbar"><div class="lb">Inicio y límite <em>${draft?'1 semana desde que confirmes':late?'':daysLeft!==null?`${daysLeft>=0?'Quedan '+plural(daysLeft,'día'):''}`:''}</em></div>
+      <div class="mrow"><span>Inicio: <b>${t.confirmedAt?fmtTs(t.confirmedAt):'al confirmar'}</b>${t.confirmedAt?' · registrado por Claudia':''}</span></div>
+      <div class="fld"><span>Límite</span><input type="date" id="t-due" data-tf="due" value="${esc(t.due||'')}"></div>
+      ${late?`<div class="warn">⚠ ${plural(late,'día')} de atraso: −${late*PEN_PER_DAY} XP y −${late*3} ELO para cada responsable.</div>`:`<div class="why">Si pasa del límite, cada responsable pierde ${PEN_PER_DAY} XP y 3 ELO por día.</div>`}</div>
+
+    <div class="mbar"><div class="lb">Objetivos y contratos <em>+2 XP de loot por contrato</em></div>
+      ${objs.map((o,oi)=>`<div class="obj"><div class="oh"><span>🎯</span><input id="obj-${oi}" data-of="${oi}" value="${esc(o.title)}" aria-label="Objetivo ${oi+1}">${objs.length>1?`<button class="x" data-act="objDel" data-o="${oi}" aria-label="Quitar objetivo">✕</button>`:''}</div>
+        ${(o.contracts||[]).map((c,ci)=>`<label class="cl"><input type="checkbox" data-act="ctToggle" data-o="${oi}" data-i="${ci}" ${c.done?'checked':''}><span class="${c.done?'d':''}">${esc(c.text)}</span><button class="x" data-act="ctDel" data-o="${oi}" data-i="${ci}" aria-label="Quitar">✕</button></label>`).join('')}
+        <form class="qadd" data-form="ct" data-o="${oi}" style="margin-top:6px"><input class="inp" id="ct-in-${oi}" name="t" placeholder="+ Contrato (tarea concreta)" autocomplete="off"><button class="btn sm ghost">Agregar</button></form></div>`).join('')}
+      <button class="btn ghost sm" data-act="objAdd">+ Objetivo</button>
+      <div class="lb" style="margin-top:6px">Misiones ligadas</div>
+      ${ln.map(x=>`<div class="mrow"><span>${isOpen(x)?'○':'✓'} ${esc(x.title)}</span><button class="x" data-act="linkDel" data-v="${x.id}" aria-label="Desligar">✕</button></div>`).join('')}
+      ${linkable.length?`<select id="t-link" data-tf="link" aria-label="Ligar misión"><option value="">+ Ligar otra misión del negocio…</option>${linkable.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join('')}</select>`:''}
+      <div class="loot"><span>🎁 Loot: +2 XP por contrato</span><span>+${potentialXp(t)} XP al completar${owners.length>1?' (a cada responsable)':''}</span></div></div>
+
+    <div class="mbar"><div class="lb">Notas y add-ons</div>
+      <textarea class="inp" id="t-notes" data-tf="notes" placeholder="Contexto, links, lo que haga falta…">${esc(t.notes||'')}</textarea>
+      <div class="list">${(t.blocks||[]).map((bk,i)=>`<div class="blk"><div class="bt"><span class="chip violet">${BLOCK_KINDS[bk.kind]||'📝 Nota'}</span><input id="blk-t-${bk.id}" data-bf="title" data-i="${i}" value="${esc(bk.title)}" aria-label="Título del bloque"><button class="x ${ui.armed==='blk:'+bk.id?'arm':''}" data-act="blkDel" data-i="${i}" data-id="${bk.id}">${ui.armed==='blk:'+bk.id?'¿Borrar?':'✕'}</button></div><textarea id="blk-b-${bk.id}" data-bf="body" data-i="${i}" aria-label="Contenido">${esc(bk.body)}</textarea></div>`).join('')}</div>
+      <div class="pills">${Object.entries(BLOCK_KINDS).map(([k,v])=>`<button data-act="blkAdd" data-v="${k}">+ ${v}</button>`).join('')}</div></div>
+
+    <div class="mbar"><div class="lb">Etapa <em>${draft?'Claudia la ubica al confirmar':t.stageBy==='claudia'&&!t.stageManual?'🤖 Ubicada por Claudia':'✋ Elegida por ustedes'}</em></div>
+      <div class="crumb"><span>🎮 ${esc(SEASON.name)}</span>›<span>${st?`Fase ${stIdx+1}: ${esc(st.emoji)} ${esc(st.name)}`:'Sin fase'}</span>›<span>⚔️ Misión</span></div>
+      <select id="t-stage" data-tf="stageId"><option value="">Sin etapa</option>${info.map((s,i)=>`<option value="${s.id}" ${t.stageId===s.id?'selected':''}>${esc(s.emoji)} ${i+1}. ${esc(s.name)}</option>`).join('')}</select></div>
+
+    <small style="color:var(--muted)">Creada por ${esc(pname(t.createdBy||ui.me))}${t.createdAt?' · '+fmtTs(t.createdAt):''}${t.confirmedAt?' · activada '+fmtTs(t.confirmedAt):''}</small>
   </aside>`;
 }
-function closeTask(){ const id=ui.openTask; const t=S.tasks[id]; ui.openTask=null; ui.armed=null; if(t && !(t.title||'').trim()) write('tasks',id,null); renderDrawer(); render() }
+function closeTask(){ const id=ui.openTask; const t=S.tasks[id]; ui.openTask=null; ui.armed=null; if(t && !(t.title||'').trim()) write('tasks',id,null); else if(t && isDraft(t)) toast('Quedó como borrador: confírmala para activarla'); renderDrawer(); render() }
 
 // ---------- sheets ----------
 function openSheet(kind,data){ ui.sheet=kind; ui.sheetData=data||{}; if(ui.openTask) closeTask(); renderSheet() }
@@ -1561,7 +1721,7 @@ document.addEventListener('click', e => {
   if(ui.bizbar && !e.target.closest('#bizbar,[data-act=bizbar]')){ ui.bizbar=false; renderBizbar(); renderChrome() }
   const el = e.target.closest('[data-act]'); if(!el) return;
   const act=el.dataset.act, id=el.dataset.id, p=el.dataset.p;
-  if(['ideaStatus','clToggle','liToggle'].includes(act)) return;
+  if(['ideaStatus','clToggle','liToggle','ctToggle'].includes(act)) return;
   if(el.tagName==='BUTTON'||act==='open') e.preventDefault();
   const t = ui.openTask && S.tasks[ui.openTask]; const tool = curTool();
   switch(act){
@@ -1598,7 +1758,15 @@ document.addEventListener('click', e => {
     case 'look': saveProfile(p,{look:id}); break;
     case 'bpToggle': if(ui.me==='pato' && p==='pato') saveProfile('pato',{bp:!(profile('pato').bp===true)}); break;
     case 'widget': { const w=Object.assign({},profile(p).widgets); w[id]=!w[id]; saveProfile(p,{widgets:w}); break }
-    case 'tset': saveTask(ui.openTask,{[el.dataset.f]:el.dataset.v}); renderDrawer(); break;
+    case 'tset': { const patch={[el.dataset.f]:el.dataset.v}; if(el.dataset.f==='priority'){ patch.priorityBy='manual'; patch.priorityWhy='' } saveTask(ui.openTask,patch); renderDrawer(); break }
+    case 'confirmTask': confirmTask(id); break;
+    case 'ownerTog': { const cur=taskOwners(t); const p=el.dataset.v; let nx = cur.includes(p) ? cur.filter(x=>x!==p) : PEOPLE.filter(x=>cur.includes(x)||x===p);
+      if(!nx.length){ toast('Mínimo un responsable'); break }
+      saveTask(ui.openTask,{owners:nx, owner:ownerField(nx)}); renderDrawer(); break }
+    case 'objAdd': { const ob=clone(objectivesOf(t)); ob.push({id:'o'+uid().slice(0,6),title:'Objetivo '+(ob.length+1),contracts:[]}); saveTask(ui.openTask,{objectives:ob}); renderDrawer(); break }
+    case 'objDel': { const ob=clone(objectivesOf(t)); ob.splice(+el.dataset.o,1); saveTask(ui.openTask,{objectives:ob, checklist:ob.flatMap(o=>o.contracts)}); renderDrawer(); break }
+    case 'ctDel': { const ob=clone(objectivesOf(t)); ob[+el.dataset.o].contracts.splice(+el.dataset.i,1); saveTask(ui.openTask,{objectives:ob, checklist:ob.flatMap(o=>o.contracts)}); renderDrawer(); break }
+    case 'linkDel': saveTask(ui.openTask,{links:(t.links||[]).filter(x=>x!==el.dataset.v)}); renderDrawer(); break;
     case 'clDel': { const cl=clone(t.checklist||[]); cl.splice(+el.dataset.i,1); saveTask(ui.openTask,{checklist:cl}); renderDrawer(); break }
     case 'blkAdd': { const bl=clone(t.blocks||[]); const bid=uid(); bl.push({id:bid,kind:el.dataset.v,title:(BLOCK_KINDS[el.dataset.v]||'Nota').replace(/^\S+\s/,''),body:'',createdAt:Date.now()}); saveTask(ui.openTask,{blocks:bl}); renderDrawer(); setTimeout(()=>{const x=document.getElementById('blk-b-'+bid); x&&x.focus()},30); break }
     case 'blkDel': if(arm('blk:'+id)) saveTask(ui.openTask,{blocks:clone(t.blocks||[]).filter(bk=>bk.id!==id)}); renderDrawer(); break;
@@ -1627,10 +1795,11 @@ document.addEventListener('submit', e => {
     saveTool(ui.toolId,{items:[...clone(tool.items||[]),{id:uid().slice(0,8),title:title||url,url}]}); return }
   if(!v) return; inp.value='';
   if(kind==='idea'){ const id=uid(); write('ideas',id,{text:v,by:ui.me,status:'nueva',votes:[ui.me],biz:ui.biz,createdAt:Date.now(),updatedAt:Date.now()}); addLog('idea',`anotó la idea "${v}"`,ui.biz) }
-  if(kind==='mytask'){ const o=f.querySelector('[name=owner]').value; ui.todoTo=o; newTask({title:v,biz:f.querySelector('[name=biz]').value,owner:o},o===ui.me) ; if(o!==ui.me) toast('Enviada a '+pname(o)) }
+  if(kind==='mytask'){ const o=f.querySelector('[name=owner]').value; ui.todoTo=o; newTask({title:v,biz:f.querySelector('[name=biz]').value,owner:o},true) }
   if(kind==='mission'){ newTask({title:v,biz:ui.biz,season:SEASON.id,owner:ui.seasonWho==='todas'?'ambos':ui.me},true) }
   if(kind==='task'){ const fields={title:v,biz:ui.biz}; if(stagesOf(ui.biz).some(s=>s.id===ui.todoStage)) fields.stageId=ui.todoStage; if(ui.todoOwner!=='todos') fields.owner=ui.todoOwner; newTask(fields,true) }
   if(kind==='stage'){ const n=stagesOf(ui.biz).reduce((m,s)=>Math.max(m,s.order||0),0)+1; write('stages',`${ui.biz}x${uid().slice(0,6)}`,{biz:ui.biz,name:v,emoji:'📌',order:n,status:'pendiente',updatedAt:Date.now()}) }
+  if(kind==='ct'){ const t=S.tasks[ui.openTask]; const oi=+f.dataset.o; const ob=clone(objectivesOf(t)); ob[oi].contracts.push({text:v,done:false}); saveTask(ui.openTask,{objectives:ob, checklist:ob.flatMap(o=>o.contracts)}); renderDrawer(); setTimeout(()=>{const x=document.getElementById('ct-in-'+oi);x&&x.focus()},20); return }
   if(kind==='cl'){ const t=S.tasks[ui.openTask]; saveTask(ui.openTask,{checklist:[...clone(t.checklist||[]),{text:v,done:false}]}); renderDrawer(); setTimeout(()=>{const x=document.getElementById('cl-in');x&&x.focus()},20); return }
   if(kind==='col'){ const type=f.querySelector('[name=type]').value; const opts=f.querySelector('[name=opts]').value.split(',').map(s=>s.trim()).filter(Boolean);
     saveTool(ui.toolId,{columns:[...clone(tool.columns||[]),{id:'c'+uid().slice(0,6),name:v,type,options:type==='status'?(opts.length?opts:['Pendiente','En curso','Listo']):[]}]}) }
@@ -1653,6 +1822,8 @@ document.addEventListener('change', e => {
   if(el.dataset.season){ const cur=clone(S.tools[SEASON.kpi]||{biz:'__season',type:'season',name:SEASON.name,createdAt:Date.now()}); cur[el.dataset.season]=parseFloat(el.value)||0; cur.updatedAt=Date.now(); write('tools',SEASON.kpi,cur); return }
   if(el.dataset.sd==='tpl'){ keepSheetInputs(); const X=TEMPLATES[el.value]; ui.sheetData.tpl=el.value; ui.sheetData.name= el.value==='blank'?'':X.label; ui.sheetData.emoji=X.emoji; renderSheet(); return }
   if(el.dataset.act==='ideaStatus'){ const x=clone(S.ideas[el.dataset.id]); x.status=el.value; x.updatedAt=Date.now(); write('ideas',el.dataset.id,x); return }
+  if(el.dataset.act==='ctToggle'){ const t=S.tasks[ui.openTask]; const ob=clone(objectivesOf(t)); ob[+el.dataset.o].contracts[+el.dataset.i].done=el.checked; saveTask(ui.openTask,{objectives:ob, checklist:ob.flatMap(o=>o.contracts)}); if(el.checked) toast('+2 XP de loot'); renderDrawer(); return }
+  if(el.dataset.of!==undefined){ const t=S.tasks[ui.openTask]; const ob=clone(objectivesOf(t)); ob[+el.dataset.of].title=el.value.trim()||('Objetivo '+(+el.dataset.of+1)); saveTask(ui.openTask,{objectives:ob}); return }
   if(el.dataset.act==='clToggle'){ const t=S.tasks[ui.openTask]; const cl=clone(t.checklist||[]); cl[+el.dataset.i].done=el.checked; saveTask(ui.openTask,{checklist:cl}); renderDrawer(); return }
   if(el.dataset.act==='liToggle'){ saveTool(ui.toolId,{items:clone(tool.items||[]).map(x=>x.id===el.dataset.id?{...x,done:el.checked}:x)}); return }
   if(el.dataset.cell){ const rows=clone(tool.rows||[]); const r=rows.find(x=>x.id===el.dataset.cell); if(r){ r.c=r.c||{}; r.c[el.dataset.col]=el.value; saveTool(ui.toolId,{rows}) } return }
@@ -1663,9 +1834,13 @@ document.addEventListener('change', e => {
   if(el.dataset.bizf){ if(!el.value.trim()) return; saveBiz(ui.biz,{[el.dataset.bizf]:el.value.trim()}); return }
   if(el.dataset.stgf){ if(!el.value.trim()) return; const sid=el.dataset.id; write('stages',sid,Object.assign(clone(S.stages[sid]),{[el.dataset.stgf]:el.value.trim(),updatedAt:Date.now()})); return }
   if(el.dataset.field && el.dataset.field!=='notes'){ const p=el.dataset.p; let v=el.value; if(el.dataset.field==='weeklyGoal') v=Math.max(1,Math.min(100,parseInt(v,10)||10)); if(el.dataset.field==='name'&&!v.trim()) return; saveProfile(p,{[el.dataset.field]:v}); return }
-  if(el.dataset.tf && el.dataset.tf!=='notes'){ const f=el.dataset.tf; const tid=ui.openTask; const before=S.tasks[tid]; const patch={[f]:el.value};
-    if(f==='biz'){ const ns=stageInfo(el.value).find(s=>!s.complete); patch.stageId = ns?ns.id:''; if(!membersOf(el.value).includes(before.owner) && before.owner!=='ambos') patch.owner='ambos' }
-    saveTask(tid,patch); if(f==='title' && !before.title && el.value.trim()) addLog('add',`agregó "${el.value.trim()}"`,bizOf(before)); if(f==='biz') renderDrawer() }
+  if(el.dataset.tf && el.dataset.tf!=='notes'){ const f=el.dataset.tf; const tid=ui.openTask; const before=S.tasks[tid];
+    if(f==='link'){ if(el.value) saveTask(tid,{links:[...(before.links||[]),el.value]}); renderDrawer(); return }
+    const patch={[f]:el.value};
+    if(f==='biz'){ const ns=stageInfo(el.value).find(s=>!s.complete); patch.stageId = ns?ns.id:''; patch.stageManual=false; patch.links=[] }
+    if(f==='stageId'){ patch.stageManual=true; patch.stageBy='manual' }
+    if(f==='due'){ patch.dueManual=true }
+    saveTask(tid,patch); if(f==='biz'||f==='stageId'||f==='due') renderDrawer() }
 });
 
 // ---------- routing ----------
