@@ -84,6 +84,7 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
   - Avisos de "desbloqueado / nuevo / evento".
 - **Coherencia y poca carga:** que se sienta igual para todos y que no abrume. Pocas secciones y un solo punto de entrada.
 - **Todo dentro de la herramienta principal**, no en documentos sueltos.
+- **Nada que gaste créditos en segundo plano:** paneles, tareas y revisiones automáticas van solo a pedido.
 - **Imágenes y videos terminados: mostrarlos en el chat.** Si solo existen en otra app, dar el link directo.
 - **Mockups de un producto:** el producto es el protagonista. Pocas imágenes, en storyboard de 3 paneles, sin la página completa alrededor.
 - **Estilo "Tony Stark" para explicar un producto:** vista interior o transparente, partes señaladas y textos cortos de lo que aguanta.
@@ -131,11 +132,11 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 ## 7. Ajustes de los chats (mods)
 
 - **Mods:**
-  - quick-read 0.5.0: estilo de respuesta, "bug → test que falle", "medir antes y después", revisión antes de decir "listo" y los comandos /contra, /revisa, /spec y /contexto.
+  - quick-read 0.6.0: estilo de respuesta, "bug → test que falle", "medir antes y después" (sin revisión automática al cerrar, porque gastaba una vuelta extra) y los comandos /contra, /revisa, /spec y /contexto.
   - claudia-theme 0.4.0: tema amarillo #f6d87a.
-  - session-panel 0.6.0: panel con tiempo de pantalla, calendario, gráficas y "Context graph" (temas de este chat; pasa el mouse para ver detalles).
+  - session-panel 0.7.0: **solo aparece al escribir `/panel`**, y no gasta créditos hasta entonces. Tiene tiempo de pantalla, calendario, gráficas y "Context graph" (temas de este chat; pasa el mouse para ver detalles).
   - context-weather 0.2.1: qué tan lleno va el contexto del chat.
-- **Dónde están:** repo `rullan40-png/chef-choice-canvas`, rama `claude/great-planck-i0zif5`, carpeta `claudia-mods/` (un `.plugin` por mod + `SHA256SUMS`).
+- **Dónde están:** repo `rullan40-png/chef-choice-canvas`, rama `claude/admiring-pascal-q380am`, carpeta `claudia-mods/` (un `.plugin` por mod + `SHA256SUMS`).
 - **Instalación automática:** el script de inicio del entorno cloud los descarga, revisa el sha256, los instala y desactiva las copias `@synced`.
 - **Para publicar una versión:** `claudia-mods/release.sh <carpeta de dev-mods>` valida, prueba, empaqueta y reescribe `SHA256SUMS`. Luego se sube a esa rama y los chats nuevos lo toman solos.
 
@@ -143,6 +144,6 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 
 - **Al aprender algo** (un gusto, un error, algo que funcionó), agrégalo en su sección, en una línea.
 - **Antes de que un chat se quede sin contexto**, deja aquí lo aprendido.
-- **Una vez al día**, un chat revisa los demás y actualiza este archivo.
+- **Solo cuando el usuario lo pida**, un chat revisa los demás y actualiza este archivo. La tarea diaria se pausó porque gastaba créditos.
 - **Mantenlo corto:** junta lo repetido y borra lo que ya no aplique.
 - **Sin datos personales ni de negocios.**
