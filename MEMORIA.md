@@ -20,9 +20,14 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 
 ## 2. Cómo responder
 
+- **Primero el prompt** (regla del usuario). Ante cada encargo, antes de trabajar:
+  1. **Explica su prompt con tus palabras**, en 1 o 2 líneas.
+  2. **Mejora el prompt:** más claro y completo, sin cambiar lo que quiere ni agregar trabajo. Marca lo que supusiste.
+  3. **Trabaja con esa versión** sin esperar permiso, salvo que una duda cambie el resultado.
+  - No aplica a saludos, respuestas cortas como "sí" ni preguntas sencillas.
 - **Sin párrafos:** líneas cortas y viñetas, una idea por línea.
 - **Primero el resultado**, luego lo que se hizo y al final lo que tiene que hacer el usuario.
-- **Sintetiza.** Nada de relleno, preámbulo ni repetir lo que ya sabe.
+- **Sintetiza.** Nada de relleno, preámbulo ni repetir lo que ya sabe. (Explicar su prompt, arriba, sí va.)
 - **Negritas de lectura rápida** en las palabras clave (nunca en código, rutas ni títulos).
 - **Reportes de estado como soldado:** una línea por tema, con estado y siguiente paso.
 - **Preguntas directas → respuesta corta de sí o no.**
@@ -132,7 +137,7 @@ Sirve para que **cada chat nuevo herede de sus antecesores** la forma de trabaja
 ## 7. Ajustes de los chats (mods)
 
 - **Mods:**
-  - quick-read 0.6.0: estilo de respuesta, "bug → test que falle", "medir antes y después" (sin revisión automática al cerrar, porque gastaba una vuelta extra) y los comandos /contra, /revisa, /spec y /contexto.
+  - quick-read 0.7.0: explica y mejora el prompt antes de trabajar, estilo de respuesta, "bug → test que falle", "medir antes y después" (sin revisión automática al cerrar, porque gastaba una vuelta extra) y los comandos /contra, /revisa, /spec y /contexto.
   - claudia-theme 0.4.0: tema amarillo #f6d87a.
   - session-panel 0.7.0: **solo aparece al escribir `/panel`**, y no gasta créditos hasta entonces. Tiene tiempo de pantalla, calendario, gráficas y "Context graph" (temas de este chat; pasa el mouse para ver detalles).
   - context-weather 0.2.1: qué tan lleno va el contexto del chat.
